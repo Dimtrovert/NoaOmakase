@@ -1,4 +1,9 @@
-.chef { --overlap: clamp(4rem, 13svh, 9rem); background: var(--ink); padding-bottom: clamp(6rem, 18svh, 12rem); overflow: clip; }
+/* Bagian ini terangkat seperti tirai dari atas adegan malam: tepi bawahnya menipis menjadi tembus pandang. */
+.chef {
+  --overlap: clamp(4rem, 13svh, 9rem); --hem: clamp(4rem, 13svh, 8rem);
+  position: relative; z-index: 2; padding-bottom: var(--hem); overflow: clip;
+  background: linear-gradient(0deg, transparent, var(--ink) var(--hem));
+}
 .chef__film {
   position: relative; height: 100svh; background: var(--ink);
   clip-path: inset(calc(var(--inset, 0) * 16svh) calc(var(--inset, 0) * 24vw));

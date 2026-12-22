@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { locateChapter, progressOf } from '../src/lib/chapters.js';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { createChapters, locateChapter, progressOf } from '../src/lib/chapters.js';
 
 const SCREEN = 800;
 const chapter = { top: 2000, height: 4000 };
@@ -26,5 +26,25 @@ describe('letak bab di layar', () => {
   test('bab setinggi layar tidak membagi dengan nol', () => {
     const area = locateChapter({ top: 0, height: SCREEN }, 0, SCREEN);
     expect(progressOf(area, SCREEN, SCREEN)).toBe(0);
+  });
+});
+
+describe('cerita tiap bab', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('belum berjalan sebelum halaman diukur, lalu mengikuti gulir', () => {
+    const screen = 100;
+    vi.stubGlobal('window', { scrollY: 0 });
+    const chapters = createChapters({ reducedMotion: true, screenHeight: () => screen });
+    const near = vi.fn();
+    const later = vi.fn();
+    chapters.add({ section: { getBoundingClientRect: () => ({ top: 0, height: 300 }) }, onProgress: near });
+    chapters.add({ section: { getBoundingClientRect: () => ({ top: 300, height: 300 }) }, onProgress: later });
+    chapters.advance(0.016);
+    expect(near).not.toHaveBeenCalled();
+    chapters.measure();
+    chapters.advance(0.016);
+    expect(near).toHaveBeenCalledWith(0);
+    expect(later).not.toHaveBeenCalled(); // masih di bawah layar
   });
 });

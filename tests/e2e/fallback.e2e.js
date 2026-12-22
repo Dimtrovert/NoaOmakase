@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { HERO, redShare, slowly, useVisits } from './visit.js';
+import { HERO, redShare, scrollInto, slowly, useVisits } from './visit.js';
 
 const visit = useVisits();
 const NIGIRI = '[data-chapter="nigiri"]';
@@ -31,6 +31,19 @@ describe.concurrent('bila 3D terganggu', () => {
     await page.waitForTimeout(500);
     expect(await redShare(page, HERO)).toBeGreaterThan(0.2);
     expect(problems).toEqual([]);
+    await close();
+  });
+
+  test('kartu menu yang sedang terbang kembali ke letak biasanya bila GPU terputus', async () => {
+    const { page, close } = await visit({ reducedMotion: 'no-preference' });
+    const cover = () => page.$eval('[data-paper]', (card) => getComputedStyle(card).clipPath);
+    await scrollInto(page, '#evening', 1.45);
+    await page.waitForSelector('#evening.is-live .is-flying');
+    await page.waitForTimeout(600); // gulir halus selesai
+    expect(await cover()).toContain('inset'); // sebagian masih di dalam serbet
+    await page.evaluate(() => document.querySelector('[data-stage]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await page.waitForSelector('#evening.is-still');
+    expect(await cover()).toBe('none');
     await close();
   });
 

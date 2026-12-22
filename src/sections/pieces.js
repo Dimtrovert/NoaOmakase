@@ -20,7 +20,32 @@ function createTab({ name, key }, index) {
   return tab;
 }
 
-/** Daftar nigiri: klik, panah keyboard, atau geser. Mengembalikan keadaan yang dibaca bab 3D. */
+/** Pilihan lewat klik, panah keyboard, dan tombol maju mundur. */
+function setupChoice(root, list, state, show) {
+  list.addEventListener('click', (event) => {
+    const tab = event.target.closest('[data-index]');
+    if (tab) show(Number(tab.dataset.index));
+  });
+  list.addEventListener('keydown', (event) => {
+    const step = NEXT_KEYS.includes(event.key) ? 1 : PREVIOUS_KEYS.includes(event.key) ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    show(state.index + step, { focus: true });
+  });
+  root.querySelectorAll('[data-pieces-step]').forEach((button) => {
+    button.addEventListener('click', () => show(state.index + Number(button.dataset.piecesStep)));
+  });
+}
+
+/** Letak teks di layar, supaya nigiri tidak menimpanya. Berubah bersama ukuran layar, bahasa, dan huruf yang baru selesai dimuat. */
+function watchArea(state, { root, list, panel }) {
+  const read = () => { state.area = { textTop: panel.offsetTop, listBottom: list.offsetTop + list.offsetHeight }; };
+  const observer = new ResizeObserver(read);
+  [root, list, panel].forEach((node) => observer.observe(node));
+  read();
+}
+
+/** Daftar nigiri: klik, panah keyboard, atau geser. `state` dibaca bab 3D. */
 export function setupPieces({ i18n }) {
   const section = document.querySelector('[data-chapter="pieces"]');
   const root = section.querySelector('[data-pieces]');
@@ -28,7 +53,7 @@ export function setupPieces({ i18n }) {
   const panel = root.querySelector('[data-pieces-detail]');
   const meaning = root.querySelector('[data-piece-meaning]');
   const line = root.querySelector('[data-piece-line]');
-  const state = { index: 0, turn: 0 };
+  const state = { index: 0, turn: 0, area: null };
   const tabs = PIECES.map(createTab);
   list.append(...tabs);
 
@@ -62,21 +87,9 @@ export function setupPieces({ i18n }) {
     requestAnimationFrame(() => panel.classList.add('is-fresh'));
   }
 
-  list.addEventListener('click', (event) => {
-    const tab = event.target.closest('[data-index]');
-    if (tab) show(Number(tab.dataset.index));
-  });
-  list.addEventListener('keydown', (event) => {
-    const step = NEXT_KEYS.includes(event.key) ? 1 : PREVIOUS_KEYS.includes(event.key) ? -1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    show(state.index + step, { focus: true });
-  });
-  root.querySelectorAll('[data-pieces-step]').forEach((button) => {
-    button.addEventListener('click', () => show(state.index + Number(button.dataset.piecesStep)));
-  });
-
+  setupChoice(root, list, state, show);
   setupDrag(root, state, show);
+  watchArea(state, { root, list, panel });
   i18n.onChange(() => { render(); centerTab('auto'); });
   document.fonts.ready.then(() => centerTab('auto'));
   return { section, state };

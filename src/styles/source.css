@@ -1,10 +1,11 @@
 .source { color: var(--ink); }
-.arrival { position: relative; height: 420svh; background: var(--paper); }
+/* warna tepi: kertas yang sama dengan halaman nigiri di atasnya, lalu merah daging tuna saat gambar mendekat */
+.arrival { --shore: #e9dfc9; position: relative; height: 420svh; background: var(--shore); }
+.arrival[data-tone='dark'] { --shore: #3d0a10; }
 .arrival.is-live { background: none; }
 .is-calm .arrival { height: 340svh; }
-.arrival__view { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .arrival__copy {
-  position: absolute; left: var(--edge); top: 50%; width: min(33rem, 40vw); transform: translateY(-50%);
+  position: absolute; left: var(--edge); top: 50%; width: min(39rem, 42vw); transform: translateY(-50%);
   opacity: var(--copy, 1); translate: 0 calc((1 - var(--copy, 1)) * -3rem); will-change: opacity, translate;
 }
 .arrival__copy p { margin-top: 1.4rem; max-width: 29rem; }
@@ -52,7 +53,7 @@
 
 @media (max-aspect-ratio: 11/10) {
   .arrival { height: 380svh; }
-  .arrival__copy { top: auto; bottom: clamp(1.5rem, 5svh, 3rem); right: var(--edge); width: auto; transform: none; }
+  .arrival__copy { top: auto; bottom: calc(var(--ledge) + clamp(1.5rem, 5svh, 3rem)); right: var(--edge); width: auto; transform: none; }
   .arrival__copy p { margin-top: .9rem; font-size: 1.0625rem; }
   .arrival__tag { right: var(--edge); bottom: auto; top: calc(var(--bar) + .5rem); width: 8.5rem; padding: .35rem; }
   .cut { --reach: clamp(4rem, 13svh, 7rem); font-size: 1.375rem; }

@@ -1,83 +1,80 @@
 import { Color, MathUtils, PerspectiveCamera, Scene } from 'three';
 import { COURSES } from '../../content/courses.js';
-import { clamp, lerp } from '../../lib/math.js';
+import { isWide } from '../../lib/layout.js';
+import { lerp, smoothstep } from '../../lib/math.js';
 import { loadReliefDepths } from '../relief/data.js';
-import { createRelief } from '../relief/relief.js';
-import { FOV, frameTable, WIDE_FROM } from './framing.js';
+import { FOV, frameTable } from './framing.js';
 import { createMarble } from './marble.js';
-import { EVENING_END, finaleAmount, listDishes, poseDish } from './poses.js';
-import { createSteam } from './steam.js';
+import { createOpening } from './opening.js';
+import { loadPlates, placePlate } from './plates.js';
+import { EVENING_END, cardLift, cardSlide, finaleAmount, listDishes, openingAmount } from './poses.js';
 
 const { degToRad } = MathUtils;
 const CLOSE = { pitch: 37, lookZ: 0.05 };
 const FAR = { pitch: 43, lookZ: -1.1 };
-const TILT = 0.12;
+const OPENING_POWER = 0.45; // selama foto pembuka, konter 3D di sebelahnya diredupkan
+const FREE_AT = 0.35; // di titik terbang ini kartu sudah seluruhnya keluar dari serbet
 
-/** `cardEdge()` = tepi kiri kartu menu, sebagai bagian lebar layar. */
-export async function createEveningChapter({ renderer, reducedMotion, cardEdge }) {
+function placeCamera(camera, size, beat, pointer) {
+  const far = finaleAmount(beat);
+  const { distance, shiftX, shiftY } = frameTable(size, far);
+  const pitch = degToRad(lerp(CLOSE.pitch, FAR.pitch, far) - pointer.y * 1.4);
+  const swing = degToRad(pointer.x * 2.4);
+  const lookZ = lerp(CLOSE.lookZ, FAR.lookZ, far);
+  const flat = distance * Math.cos(pitch);
+  camera.position.set(Math.sin(swing) * flat, Math.sin(pitch) * distance, lookZ + Math.cos(swing) * flat);
+  camera.lookAt(0, 0, lookZ);
+  camera.aspect = size.aspect;
+  camera.setViewOffset(size.width, size.height, -shiftX * size.width, shiftY * size.height, size.width, size.height);
+  camera.updateMatrixWorld();
+}
+
+/** `card` = kartu menu di halaman (lihat sections/card-flight.js); adegan ini yang menggerakkannya keluar dari serbet. */
+export async function createEveningChapter({ renderer, quality, reducedMotion, card }) {
   const base = import.meta.env.BASE_URL;
-  const depths = await loadReliefDepths(base);
+  const [depths, opening] = await Promise.all([loadReliefDepths(base), createOpening({ base, renderer, quality, reducedMotion })]);
   const layouts = { wide: listDishes(COURSES, 'wide'), tall: listDishes(COURSES, 'tall') };
-  const plates = await Promise.all(layouts.wide.map(async (dish, i) => {
-    const relief = await createRelief({ entry: depths[dish.relief], base, renderer, relief: 0.34 });
-    const steam = dish.hot ? createSteam(i * 3.7) : null;
-    if (steam) relief.group.add(steam.mesh);
-    relief.uniforms.uShade.value = 0.5;
-    relief.uniforms.uShine.value = 0.24;
-    return { ...relief, steam };
-  }));
-
+  const plates = await loadPlates(layouts.wide, { depths, base, renderer });
+  const marble = createMarble();
   const scene = new Scene();
   scene.background = new Color('#0b0706');
-  const marble = createMarble();
   scene.add(marble.mesh, ...plates.map((plate) => plate.group));
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 80);
   const size = { width: 1, height: 1, aspect: 1, cardLeft: 1 };
 
-  function placeCamera(beat, pointer) {
-    const far = finaleAmount(beat);
-    const { distance, shiftX, shiftY } = frameTable(size, far);
-    const pitch = degToRad(lerp(CLOSE.pitch, FAR.pitch, far) - pointer.y * 1.4);
-    const swing = degToRad(pointer.x * 2.4);
-    const lookZ = lerp(CLOSE.lookZ, FAR.lookZ, far);
-    camera.position.set(Math.sin(swing) * distance * Math.cos(pitch), Math.sin(pitch) * distance, lookZ + Math.cos(swing) * distance * Math.cos(pitch));
-    camera.lookAt(0, 0, lookZ);
-    camera.aspect = size.aspect;
-    camera.setViewOffset(size.width, size.height, -shiftX * size.width, shiftY * size.height, size.width, size.height);
-    camera.updateMatrixWorld();
+  /** Di ponsel kartu baru disodorkan di akhir malam, jadi tidak ikut terbang. */
+  function flyCard(beat) {
+    if (reducedMotion || !isWide(size.aspect)) return;
+    const slide = cardSlide(beat);
+    const lift = cardLift(beat);
+    const { corners, hidden } = opening.cardOnScreen(slide, card.ratio());
+    card.place({ corners, hidden: hidden * (1 - smoothstep(0, FREE_AT, lift)), slide, lift });
   }
 
-  function placePlate(plate, dish, beat, time, pointer) {
-    const pose = poseDish(dish, beat, { calm: reducedMotion });
-    plate.group.visible = pose.opacity > 0.002;
-    if (!plate.group.visible) return;
-    const calm = reducedMotion ? 0 : 1;
-    plate.group.position.set(pose.x, pose.scale * 0.24, pose.z);
-    plate.group.quaternion.copy(camera.quaternion);
-    plate.group.scale.setScalar(pose.scale);
-    plate.surface.rotation.set(pointer.y * TILT * 0.6 * calm, (pointer.x * TILT + Math.sin(time * 0.4 + dish.course) * 0.035) * calm - pose.turn * 0.5, pose.turn * 0.45);
-    plate.shadow.rotation.z = plate.surface.rotation.z;
-    plate.shadow.position.set(0.006, -0.055, -0.22);
-    plate.uniforms.uOpacity.value = pose.opacity;
-    plate.uniforms.uDim.value = pose.dim;
-    plate.uniforms.uLight.value.set(-0.35 + pointer.x * 0.6 + Math.sin(time * 0.4) * 0.25 * calm, 0.85, 0.5);
-    plate.shadowUniforms.uOpacity.value = 0.78 * clamp(pose.opacity);
-    if (!plate.steam) return;
-    plate.steam.uniforms.uTime.value = time * calm;
-    plate.steam.uniforms.uOpacity.value = pose.opacity * (1 - Math.abs(pose.turn));
+  function lightMarble(beat) {
+    const { uPower, uPool, uFocus } = marble.uniforms;
+    uPower.value = lerp(1, OPENING_POWER, openingAmount(beat));
+    uPool.value = lerp(1, 0.32, finaleAmount(beat));
+    uFocus.value.set(0, lerp(0, -1, finaleAmount(beat)));
   }
 
   return {
     scene,
     camera,
-    resize: (next) => Object.assign(size, next, { cardLeft: cardEdge() }),
+    overlay: opening,
+    resize(next) {
+      card.measure(next);
+      Object.assign(size, next, { cardLeft: card.edge() });
+      opening.resize(next);
+    },
     update({ progress, time, pointer }) {
       const beat = progress * EVENING_END;
-      const dishes = size.aspect > WIDE_FROM ? layouts.wide : layouts.tall;
-      placeCamera(beat, pointer);
-      marble.uniforms.uPool.value = lerp(1, 0.32, finaleAmount(beat));
-      marble.uniforms.uFocus.value.set(0, lerp(0, -1, finaleAmount(beat)));
-      plates.forEach((plate, i) => placePlate(plate, dishes[i], beat, time, pointer));
+      const dishes = isWide(size.aspect) ? layouts.wide : layouts.tall;
+      opening.update({ beat, pointer });
+      flyCard(beat);
+      placeCamera(camera, size, beat, pointer);
+      lightMarble(beat);
+      plates.forEach((plate, i) => placePlate(plate, dishes[i], { beat, time, pointer, camera, reducedMotion }));
     },
   };
 }

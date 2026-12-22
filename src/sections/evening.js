@@ -1,7 +1,8 @@
 import { COURSES } from '../content/courses.js';
-import { clamp, mapRange } from '../lib/math.js';
+import { clamp } from '../lib/math.js';
 import { assetUrl } from '../lib/url.js';
-import { EVENING_END, courseAt, courseFill, startOf } from '../three/evening/poses.js';
+import { EVENING_END, cardLift, courseAt, courseFill, startOf } from '../three/evening/poses.js';
+import { createCardFlight } from './card-flight.js';
 
 const TICK_AT = 0.45; // bagian babak saat hidangan dilingkari di kartu
 const CARD_READY_AT = 0.5; // setelah semua hidangan kembali ke meja
@@ -25,6 +26,16 @@ function createCardRow({ kanji, term, card }) {
   return item;
 }
 
+/** Mengisi judul, keterangan, dan baris kartu dengan bahasa yang dipilih. */
+function translate(i18n, courses, rows) {
+  COURSES.forEach((course, i) => {
+    courses[i].querySelector('i').textContent = i18n.pick(course.meaning);
+    courses[i].querySelector('.course__title').innerHTML = i18n.pick(course.title);
+    courses[i].querySelector('.course__line').textContent = i18n.pick(course.line);
+    rows[i].querySelectorAll('.paper__dishes span').forEach((slot, n) => { slot.textContent = i18n.pick(course.card[n]); });
+  });
+}
+
 /** Satu malam, babak demi babak: teks kiri, hidangan 3D di tengah, kartu menu yang terisi di kanan. */
 export function setupEvening({ i18n }) {
   const section = document.querySelector('[data-chapter="evening"]');
@@ -39,12 +50,7 @@ export function setupEvening({ i18n }) {
   section.querySelector('[data-paper-list]').append(...rows);
   section.querySelector('[data-course-dashes]').append(...dashes);
 
-  i18n.onChange(() => COURSES.forEach((course, i) => {
-    courses[i].querySelector('i').textContent = i18n.pick(course.meaning);
-    courses[i].querySelector('.course__title').innerHTML = i18n.pick(course.title);
-    courses[i].querySelector('.course__line').textContent = i18n.pick(course.line);
-    rows[i].querySelectorAll('.paper__dishes span').forEach((slot, n) => { slot.textContent = i18n.pick(course.card[n]); });
-  }));
+  i18n.onChange(() => translate(i18n, courses, rows));
 
   /** Dipakai still.css bila adegan 3D tidak tersedia. */
   function showPhoto(relief) {
@@ -66,13 +72,15 @@ export function setupEvening({ i18n }) {
       row.classList.toggle('is-now', i === current);
     });
     dashes.forEach((dash, i) => dash.style.setProperty('--fill', courseFill(i, beat).toFixed(3)));
-    const shown = mapRange(beat, startOf(0) - 0.45, startOf(0) + 0.1, 0, 1);
+    const shown = cardLift(beat);
     paper.style.setProperty('--shown', shown.toFixed(3));
     paper.classList.toggle('is-away', shown <= 0); // tombolnya tidak boleh terjangkau Tab selagi tak terlihat
     paper.classList.toggle('is-set', beat >= startOf(COURSES.length) + CARD_READY_AT);
+    section.classList.toggle('is-opening', current < 0);
     section.classList.toggle('is-finale', current === COURSES.length);
     showPhoto(COURSES[clamp(current, 0, COURSES.length - 1)].dishes[0].relief);
   }
   update(0);
-  return { section, onProgress: update, cardEdge: () => paper.offsetLeft / section.clientWidth };
+  section.classList.remove('is-opening'); // foto pembukanya baru diunduh saat bab ini mulai terlihat, bukan sejak halaman dibuka
+  return { section, onProgress: update, card: createCardFlight(paper) };
 }

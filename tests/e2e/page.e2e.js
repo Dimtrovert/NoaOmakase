@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DESKTOP, PHONE, useVisits } from './visit.js';
+import { DESKTOP, PHONE, scrollInto, useVisits } from './visit.js';
 
 const visit = useVisits();
 const SCROLL_PARTS = 16;
@@ -59,14 +59,14 @@ test('di ponsel sempit bahasa diganti lewat menu dan logo tidak mengecil', async
 test('header menepi saat teks dibaca dan kembali di bab 3D', async () => {
   const { page, close } = await visit();
   const hidden = () => page.$eval('[data-bar]', (bar) => bar.classList.contains('is-hidden'));
-  const scrollTo = async (selector, shift) => {
-    await page.evaluate(([to, y]) => window.scrollTo(0, document.querySelector(to).getBoundingClientRect().top + scrollY + y), [selector, shift]);
+  const scrollTo = async (selector, screens) => {
+    await scrollInto(page, selector, screens);
     await page.waitForTimeout(150);
   };
-  await scrollTo('#chef', 200);
-  await scrollTo('#chef', 500);
+  await scrollTo('#chef', 0.25);
+  await scrollTo('#chef', 0.6);
   expect(await hidden()).toBe(true);
-  await scrollTo('#evening', 2);
+  await scrollTo('#evening', 1.01); // adegan malam menunggu satu layar di balik bagian chef
   expect(await hidden()).toBe(false);
   await close();
 });

@@ -1,4 +1,4 @@
-.chapter--pieces { height: 100svh; background: var(--ground, var(--paper)); color: var(--ivory); transition: color .7s; }
+.chapter--pieces { --shore: var(--ground, var(--paper)); height: 100lvh; background: var(--shore); color: var(--ivory); transition: color .7s; }
 .chapter--pieces.is-live { background: none; }
 .chapter--pieces[data-tone='light'] { color: var(--ink); }
 .pieces {
@@ -15,13 +15,13 @@
 .pieces__controls { grid-column: 2; grid-row: 4; margin-top: 1.1rem; display: flex; align-items: center; gap: .75rem; }
 .pieces__hint { margin-left: .75rem; font-size: 1rem; opacity: .7; }
 .pieces__detail { grid-column: 2; grid-row: 3; align-self: end; }
-.pieces__meaning { font: 400 1.625rem/1.25 var(--serif); }
+.pieces__meaning { font: 400 1.5rem/1.25 var(--serif); }
 .pieces__line { margin-top: .5rem; opacity: .88; min-height: 4.65em; }
 .pieces__detail.is-fresh > * { animation: rise .8s var(--out) both; }
 .pieces__detail.is-fresh > :last-child { animation-delay: .08s; }
 
 @media (max-aspect-ratio: 11/10) {
-  .pieces { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto auto; padding-bottom: clamp(1.5rem, 4svh, 2.5rem); }
+  .pieces { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto auto; padding-bottom: calc(var(--ledge) + clamp(1.5rem, 4svh, 2.5rem)); }
   .pieces__list {
     grid-row: 3; display: flex; gap: 1.6rem; margin-inline: calc(var(--edge) * -1); padding-inline: 50vw; overflow-x: auto; scrollbar-width: none;
     touch-action: pan-x pan-y; max-width: 100vw;

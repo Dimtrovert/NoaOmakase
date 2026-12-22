@@ -2,6 +2,13 @@
 title Website NOA Omakase
 cd /d "%~dp0"
 
+rem Website sudah menyala di jendela lain: cukup buka lagi di browser.
+curl -s --max-time 1 http://localhost:4173/ 2>nul | findstr /c:"NOA Omakase" >nul
+if not errorlevel 1 (
+  start "" http://localhost:4173/
+  exit /b 0
+)
+
 where node >nul 2>nul
 if errorlevel 1 (
   echo.

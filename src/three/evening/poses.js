@@ -1,16 +1,20 @@
 import { COURSES } from '../../content/courses.js';
 import { clamp, lerp, mapRange, smoothstep } from '../../lib/math.js';
 
-/** Satu ketukan = satu babak. Dibuka judul, ditutup meja yang penuh. */
+/** Satu ketukan = satu babak. Dibuka foto meja dan judul, ditutup meja yang penuh. */
 const COURSE_COUNT = COURSES.length;
-const INTRO = 0.8;
+const UNVEIL = 1.2; // selama ini bagian chef masih terangkat dari atas adegan (lihat evening.css)
+const TITLE = 0.95;
+const INTRO = UNVEIL + TITLE;
 const FINALE = 1.15;
+const MELT = [INTRO - 0.5, INTRO + 0.24]; // foto meja baru habis setelah hidangan pertama sampai
 export const startOf = (course) => INTRO + course;
 export const EVENING_END = startOf(COURSE_COUNT) + FINALE;
 
+const LEAD = 0.2; // hidangan berikutnya sudah berangkat selagi yang lama dibereskan, jadi meja tidak pernah kosong
 const ARRIVE = 0.48; // lama hidangan meluncur dari sisi chef
 const STAGGER = 0.07;
-const LEAVE = [0.86, 1.16];
+const LEAVE = [0.78, 1.06];
 const GATHER_SECONDS = 0.62;
 
 /** Titik asal: tangan chef di seberang konter. Titik pergi: dibereskan ke sisi kiri. */
@@ -51,13 +55,22 @@ export const courseAt = (beat) => (beat < INTRO ? -1 : Math.min(COURSE_COUNT, Ma
 export const courseFill = (course, beat) => clamp(beat - startOf(course));
 export const finaleAmount = (beat) => smoothstep(startOf(COURSE_COUNT) - 0.1, startOf(COURSE_COUNT) + GATHER_SECONDS, beat);
 
+/** Foto meja: 1 = masih penuh, 0 = sudah melebur ke konter. */
+export const openingAmount = (beat) => 1 - smoothstep(...MELT, beat);
+/** Kamera mendekati kartu menu selama pembuka, 0 sampai 1. */
+export const openingApproach = (beat) => smoothstep(0, MELT[1], beat);
+/** Kartu menu ditarik keluar dari serbet, 0 sampai 1. */
+export const cardSlide = (beat) => smoothstep(INTRO - 0.8, INTRO - 0.35, beat);
+/** Lalu terbang ke tempatnya di kanan layar, 0 sampai 1. */
+export const cardLift = (beat) => smoothstep(INTRO - 0.5, INTRO + 0.2, beat);
+
 /** Letak satu hidangan pada satu ketukan. Fungsi murni supaya bisa diuji dan digulir mundur. */
 export function poseDish(dish, beat, { calm = false } = {}) {
-  const local = beat - startOf(dish.course) - dish.order * STAGGER;
+  const local = beat - startOf(dish.course) - dish.order * STAGGER + LEAD;
   const { focus, finale } = dish;
   const gather = calm ? Number(finaleAmount(beat) > 0.5) : finaleAmount(beat);
-  const inFocus = local >= 0 && beat < startOf(dish.course + 1);
   if (calm) {
+    const inFocus = beat >= startOf(dish.course) && beat < startOf(dish.course + 1);
     const spot = gather ? finale : focus;
     return { x: spot.x, z: spot.z, scale: spot.size, opacity: Number(inFocus || gather === 1), turn: 0, dim: 1 };
   }

@@ -1,23 +1,39 @@
-import { MathUtils, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { PerspectiveCamera, Scene, Vector3 } from 'three';
+import { isWide } from '../../lib/layout.js';
 import { lerp, mapRange, smoothstep } from '../../lib/math.js';
+import { frameToCanvas } from '../overscan.js';
 import { loadReliefDepths } from '../relief/data.js';
 import { createRelief } from '../relief/relief.js';
 import { createInkBackdrop, createKanjiTexture } from '../shared/ink-backdrop.js';
 import { loadPhoto } from '../shared/photo-texture.js';
 import { createMacro } from './macro.js';
 import { ARRIVAL_END, MACRO_IN } from './script.js';
+import { CAMERA_Z, FOV, RELIEF_DEPTH, placeTuna, settleOf, surfacePoint } from './tuna.js';
 
-const { degToRad } = MathUtils;
-const CAMERA_Z = 10;
-const FOV = 28;
-const VIEW_HEIGHT = 2 * CAMERA_Z * Math.tan(degToRad(FOV / 2));
-const RELIEF_DEPTH = 0.4;
-const WIDE_FROM = 1.1;
 const PAGE = { ground: '#e9dfc9', glow: '#fdf9ee', ink: 'dark' };
 /** Titik pada foto tuna (dari kiri-atas, 0–1) yang ditunjuk tiap label. */
 const CUT_POINTS = [[0.3, 0.38], [0.4, 0.8], [0.74, 0.46]];
 const ZOOM_POINT = [0.72, 0.5];
 
+/** Foto serat daging yang terbuka menutupi potongannya. */
+function openMacro({ mesh, uniforms }, beat, pointer) {
+  const reveal = mapRange(beat, ...MACRO_IN, 0, 1);
+  mesh.visible = reveal > 0;
+  uniforms.uReveal.value = reveal;
+  uniforms.uZoom.value = lerp(1.55, 1.08, smoothstep(MACRO_IN[0], ARRIVAL_END, beat));
+  uniforms.uDrift.value.set(pointer.x * 0.008, -pointer.y * 0.008);
+  return reveal;
+}
+
+function placeBackdrop({ uTime, uCenter, uDrift }, { aspect, share }, beat, time, pointer) {
+  const wide = isWide(aspect);
+  const settle = settleOf(beat);
+  uTime.value = time;
+  uCenter.value.set(lerp(wide ? 0.7 : 0.5, 0.5, settle), frameToCanvas(lerp(wide ? 0.48 : 0.64, 0.5, settle), share));
+  uDrift.value.set((wide ? 0.42 : 0.12) - pointer.x * 0.02 - beat * 0.05, 0.06 + pointer.y * 0.015);
+}
+
+/** `placeLabels` = penata garis penunjuk di halaman, dalam piksel layar (lihat sections/source.js). */
 export async function createSourceChapter({ renderer, reducedMotion, placeLabels }) {
   const base = import.meta.env.BASE_URL;
   const [depths, photo, kanji] = await Promise.all([
@@ -25,51 +41,21 @@ export async function createSourceChapter({ renderer, reducedMotion, placeLabels
     loadPhoto(`${base}img/photo/tuna-macro.webp`, renderer),
     createKanjiTexture('鮪'),
   ]);
-  const entry = depths.tuna;
-  const tuna = await createRelief({ entry, base, renderer, relief: RELIEF_DEPTH });
+  const tuna = await createRelief({ entry: depths.tuna, base, renderer, relief: RELIEF_DEPTH });
+  tuna.uniforms.uShade.value = 0.7;
+  tuna.uniforms.uShine.value = 0.4;
   const backdrop = createInkBackdrop([{ ...PAGE, kanji }]);
   const macro = createMacro(photo);
   const scene = new Scene();
   scene.add(backdrop.mesh, tuna.group, macro.mesh);
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
   camera.position.z = CAMERA_Z;
-  tuna.uniforms.uShade.value = 0.7;
-  tuna.uniforms.uShine.value = 0.4;
 
-  /** Titik foto → titik 3D di permukaan relief. */
-  function surfacePoint([u, down]) {
-    const { cols, rows, width, height } = entry;
-    const depth = entry.depths[Math.round(down * (rows - 1)) * cols + Math.round(u * (cols - 1))] / 65535;
-    return new Vector3(u - 0.5, (0.5 - down) * (height / width), (depth - 0.5) * RELIEF_DEPTH);
-  }
-  const cuts = CUT_POINTS.map(surfacePoint);
-  const zoomTo = surfacePoint(ZOOM_POINT);
+  const cuts = CUT_POINTS.map((point) => surfacePoint(depths.tuna, point));
+  const zoomTo = surfacePoint(depths.tuna, ZOOM_POINT);
   const probe = new Vector3();
-  const size = { width: 1, height: 1, aspect: 1 };
-
-  function placeTuna(beat, time, pointer) {
-    const wide = size.aspect > WIDE_FROM;
-    const span = VIEW_HEIGHT * size.aspect;
-    const calm = reducedMotion ? 0 : 1;
-    const settle = smoothstep(0.55, 1.45, beat);
-    const zoom = smoothstep(2.35, 3.25, beat) ** 1.6;
-    const small = wide ? Math.min(span * 0.52, VIEW_HEIGHT * 1.05) : span * 0.9;
-    const large = wide ? Math.min(span * 0.66, VIEW_HEIGHT * 1.22) : span * 0.88;
-    const scale = lerp(small, large, settle) * (1 + zoom * 5.5);
-    const x = lerp(wide ? span * 0.2 : 0, 0, settle);
-    const y = lerp(wide ? -VIEW_HEIGHT * 0.03 : VIEW_HEIGHT * 0.16, wide ? -VIEW_HEIGHT * 0.02 : 0, settle);
-    tuna.group.scale.setScalar(scale);
-    // saat mendekat, titik incar ditarik ke tengah layar
-    tuna.group.position.set(x - zoomTo.x * scale * zoom, y - zoomTo.y * scale * zoom + Math.sin(time * 0.7) * 0.03 * calm, 0);
-    tuna.surface.rotation.set(
-      pointer.y * 0.1 * calm,
-      lerp(-0.42, 0.06, settle) + (pointer.x * 0.16 + Math.sin(time * 0.4) * 0.06) * calm * (1 - zoom),
-      lerp(-0.07, 0, settle),
-    );
-    tuna.shadow.position.set(0.01, -0.07, -0.3);
-    tuna.shadowUniforms.uOpacity.value = 0.42 * (1 - zoom);
-    tuna.uniforms.uLight.value.set(-0.4 + pointer.x * 0.7 + Math.sin(time * 0.45) * 0.3 * calm, 0.75, 0.55);
-  }
+  const size = { width: 1, height: 1, aspect: 1, share: 1 };
+  const calm = reducedMotion ? 0 : 1;
 
   function projectCuts() {
     tuna.group.updateMatrixWorld(true);
@@ -87,24 +73,16 @@ export async function createSourceChapter({ renderer, reducedMotion, placeLabels
       camera.aspect = size.aspect;
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      backdrop.uniforms.uAspect.value = size.aspect;
-      macro.uniforms.uAspect.value = size.aspect;
+      // latar dan foto serat digambar seukuran kanvas, bukan seukuran bingkai adegan
+      [backdrop, macro].forEach(({ uniforms }) => { uniforms.uAspect.value = size.aspect * size.share; });
+      macro.uniforms.uCenter.value.y = frameToCanvas(0.5, size.share);
     },
     update({ progress, time, pointer }) {
       const beat = progress * ARRIVAL_END;
-      placeTuna(beat, time, pointer);
+      placeTuna(tuna, zoomTo, { aspect: size.aspect, beat, time, pointer, calm });
       projectCuts();
-      const reveal = mapRange(beat, ...MACRO_IN, 0, 1);
-      macro.mesh.visible = reveal > 0;
-      macro.uniforms.uReveal.value = reveal;
-      macro.uniforms.uZoom.value = lerp(1.55, 1.08, smoothstep(MACRO_IN[0], ARRIVAL_END, beat));
-      macro.uniforms.uDrift.value.set(pointer.x * 0.008, -pointer.y * 0.008);
-      tuna.group.visible = reveal < 1;
-      const settle = smoothstep(0.55, 1.45, beat);
-      const wide = size.aspect > WIDE_FROM;
-      backdrop.uniforms.uTime.value = time;
-      backdrop.uniforms.uCenter.value.set(lerp(wide ? 0.7 : 0.5, 0.5, settle), lerp(wide ? 0.48 : 0.64, 0.5, settle));
-      backdrop.uniforms.uDrift.value.set((wide ? 0.42 : 0.12) - pointer.x * 0.02 - beat * 0.05, 0.06 + pointer.y * 0.015);
+      tuna.group.visible = openMacro(macro, beat, pointer) < 1;
+      placeBackdrop(backdrop.uniforms, size, beat, time, pointer);
     },
   };
 }

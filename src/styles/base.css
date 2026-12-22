@@ -13,7 +13,6 @@
   --uni: #f29433;
   --ember: #e2532c;
   --akami: #b3161f;
-  --gold: #c9a25a;
 
   --serif: 'Noto Serif Display Variable', 'Noto Serif Display', 'Times New Roman', serif;
   --sans: 'Jost Variable', Jost, Futura, 'Century Gothic', sans-serif;
@@ -21,13 +20,17 @@
 
   --edge: clamp(1.25rem, 4.6vw, 5.5rem);
   --bar: 5rem;
-  --ledge: 2.75rem;
+  /* tepi bawah yang harus dihindari teks: bilah bawah situs, ditambah bilah browser yang bisa menyusut (0 di komputer) */
+  --ledge: calc(2.75rem + 100lvh - 100svh);
   --out: cubic-bezier(.16, 1, .3, 1);
+  --leave: .25s; /* teks yang bergantian di satu tempat: yang lama hilang dalam waktu ini, baru sesudahnya yang baru datang */
   --display: clamp(2.7rem, 5.6vw, 5.9rem);
+  --shore: var(--ink); /* warna tepi bagian halaman ini; bilah browser di ponsel ikut memakainya (lihat header.js) */
 }
+[data-tone='light'] { --shore: var(--paper); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ink); color: var(--ivory); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { background: var(--ink); color: var(--ivory); transition: background-color .5s; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0; font: 400 1.125rem/1.55 var(--sans); overflow-x: clip;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
@@ -49,7 +52,6 @@ p { text-wrap: pretty; }
 :is(section, .anchor)[tabindex='-1']:focus-visible { outline: none; }
 
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip {
   position: fixed; z-index: 90; top: .75rem; left: .75rem; padding: .7rem 1.1rem; border-radius: 99px;
   background: var(--uni); color: var(--ink); transform: translateY(-200%);
@@ -91,11 +93,12 @@ p { text-wrap: pretty; }
   backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-radius: 1.125rem;
 }
 
-/* Kanvas 3D diam di belakang halaman; bab 3D transparan, bagian lain menutupinya. */
-.stage { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; pointer-events: none; }
+/* Kanvas 3D diam di belakang halaman; bab 3D transparan, bagian lain menutupinya. min-height dibaca stage.js untuk membingkai adegan. */
+.stage { position: fixed; inset: 0; width: 100%; height: 100lvh; min-height: 100svh; display: block; pointer-events: none; }
 main, .footer { position: relative; z-index: 1; }
 .chapter { position: relative; }
-.chapter__view { position: sticky; top: 0; height: 100svh; overflow: clip; }
+/* Setinggi kanvasnya, juga saat bilah browser di ponsel menyusut. Teksnya tetap di atas bilah itu lewat --ledge. */
+.chapter__view { position: sticky; top: 0; height: 100lvh; overflow: clip; }
 .anchor { position: absolute; left: 0; }
 
 /* Garis kemajuan bersegmen, dipakai langkah nigiri dan babak malam. */
@@ -108,8 +111,21 @@ main, .footer { position: relative; z-index: 1; }
 .is-ready [data-reveal].is-in { opacity: 1; transform: none; }
 
 @media (max-aspect-ratio: 11/10) {
-  :root { --bar: 4.25rem; --ledge: 0rem; --display: clamp(2.6rem, 11.5vw, 4.6rem); }
+  :root { --bar: 4.25rem; --ledge: calc(100lvh - 100svh); --display: clamp(2.6rem, 11.5vw, 4.6rem); }
   body { font-size: 1.0625rem; }
+}
+
+/* Di tepi atas dan bawah layar gambar melebur ke warna tepi, jadi tidak terpotong kasar di bilah browser ponsel. */
+@supports (height: 100dvh) {
+  .chapter__view::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--shore); transition: background-color .7s;
+    mask-image: linear-gradient(180deg,
+      #000, rgb(0 0 0 / .6) 4svh, rgb(0 0 0 / .2) 9svh, transparent 15svh,
+      transparent calc(100dvh - 15svh), rgb(0 0 0 / .2) calc(100dvh - 9svh), rgb(0 0 0 / .6) calc(100dvh - 4svh), #000 100dvh);
+  }
+  @media (min-aspect-ratio: 11/10) {
+    .chapter__view:not(.is-page)::after { content: none; }
+  }
 }
 
 /* Ponsel mendatar: seluruh ukuran mengecil bersama supaya satu layar tetap memuat satu adegan. */

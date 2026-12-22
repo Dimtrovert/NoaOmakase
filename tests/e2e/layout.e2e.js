@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { PHONE, PHONE_SIDEWAYS, useVisits } from './visit.js';
+import { PHONE, PHONE_SIDEWAYS, scrollInto, useVisits } from './visit.js';
 
 const visit = useVisits();
 
@@ -22,6 +22,7 @@ describe('pembuka', () => {
     const clashes = [];
     for (const [width, height] of SCREENS) {
       await page.setViewportSize({ width, height });
+      await page.waitForFunction((tall) => document.querySelector('.chapter__view').offsetHeight === tall, height);
       await page.waitForTimeout(150);
       const rows = await openingRows(page);
       rows.slice(1).forEach((row, i) => {
@@ -76,7 +77,7 @@ test('header tetap terbaca saat kartu menu lewat di bawahnya di ponsel', async (
 test('di laptop pendek tombol nigiri dan label tuna tidak menyentuh bilah bawah', async () => {
   const { page, close } = await visit({ viewport: { width: 1366, height: 768 }, locale: 'id-ID', reducedMotion: 'no-preference' });
   const bottomAt = async (chapter, screens, selector) => {
-    await page.evaluate(([to, y]) => window.scrollTo(0, document.querySelector(to).getBoundingClientRect().top + scrollY + y * innerHeight), [chapter, screens]);
+    await scrollInto(page, chapter, screens);
     await page.waitForSelector(`${chapter}.is-live`);
     await page.waitForTimeout(1300);
     return page.$eval(selector, (node) => Math.max(...[node, ...node.querySelectorAll('*')].map((part) => part.getBoundingClientRect().bottom)));

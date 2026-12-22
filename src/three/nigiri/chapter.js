@@ -1,4 +1,5 @@
 import { MathUtils, Vector3 } from 'three';
+import { isWide } from '../../lib/layout.js';
 import { clamp, lerp, smoothstep } from '../../lib/math.js';
 import { createBrush } from './brush.js';
 import { createChoreography } from './choreography.js';
@@ -7,8 +8,7 @@ import { createNigiriScene } from './scene.js';
 
 const { degToRad } = MathUtils;
 const UP = new Vector3(0, 1, 0);
-const WIDE_FROM = 1.1; // rasio layar; di bawah ini teks berada di bawah gambar
-const PORTRAIT_LIFT = 0.2;
+const PORTRAIT_LIFT = 0.226; // bagian tinggi layar
 const FIT_ASPECT = { wide: 1.6, tall: 1.02 }; // rasio tersempit yang masih memuat nigiri tanpa melebarkan sudut pandang
 const GLOW_ABOVE = 4.5; // derajat di atas makanan
 const GLOW_SIZE = 1.15;
@@ -30,7 +30,7 @@ function placeCamera(camera, state, size, pointer, idle) {
   );
   camera.up.copy(UP);
   camera.lookAt(state.lookX, state.lookY, state.lookZ);
-  const wide = size.aspect > WIDE_FROM;
+  const wide = isWide(size.aspect);
   const widen = Math.max(1, (wide ? FIT_ASPECT.wide : FIT_ASPECT.tall) / size.aspect);
   camera.fov = 2 * MathUtils.RAD2DEG * Math.atan(Math.tan(degToRad(state.fov) / 2) * widen);
   const shiftX = wide ? state.shift : 0;

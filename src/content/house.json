@@ -26,5 +26,12 @@
     "cols": 385,
     "rows": 217,
     "offset": 286055
+  },
+  "counter-tall": {
+    "width": 1200,
+    "height": 1500,
+    "cols": 241,
+    "rows": 301,
+    "offset": 0
   }
 }

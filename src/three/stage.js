@@ -1,5 +1,6 @@
 import { ACESFilmicToneMapping, WebGLRenderer } from 'three';
 import { damp } from '../lib/math.js';
+import { createOverscan } from './overscan.js';
 import { createResolution } from './resolution.js';
 import { createSceneLoader } from './scene-loader.js';
 import { createTravel, isWanted } from './travel.js';
@@ -31,6 +32,17 @@ function createPointer() {
   return { pointer, follow, settle };
 }
 
+/** Menggambar satu bab tepat di area section-nya; `screen` = tinggi kanvas. */
+function drawChapter({ renderer, overscan, width, screen }, { actor, chapter }) {
+  const { view, top, bottom } = chapter.area;
+  renderer.setScissorTest(true);
+  renderer.setViewport(0, -view, width, screen);
+  renderer.setScissor(0, screen - bottom, width, bottom - top);
+  renderer.clear();
+  overscan.render(renderer, actor.scene, actor.camera);
+  if (actor.overlay?.scene.visible) overscan.render(renderer, actor.overlay.scene, actor.overlay.camera);
+}
+
 /**
  * Satu kanvas untuk semua bab 3D. Kanvas diam di belakang halaman, tiap bab digambar
  * tepat di area section-nya, jadi dua bab bisa bergantian tanpa kedipan.
@@ -40,17 +52,23 @@ export function createStage({ canvas, quality, reducedMotion }) {
   const resolution = createResolution(quality);
   const { pointer, follow, settle } = createPointer();
   const travel = createTravel();
-  const size = { width: 1, height: 1, aspect: 1 };
+  const overscan = createOverscan();
+  /** Layar yang selalu terlihat; `share` = bagiannya dari tinggi kanvas, yang bisa sedikit lebih tinggi. */
+  const size = { width: 1, height: 1, aspect: 1, share: 1 };
+  let screen = 1;
   const entries = [];
-  const loader = createSceneLoader({ renderer, context: { renderer, quality, reducedMotion }, size, pointer });
+  const loader = createSceneLoader({ renderer, context: { renderer, quality, reducedMotion, size }, size, pointer });
   let lost = false;
 
   function resize() {
+    screen = canvas.clientHeight;
     size.width = canvas.clientWidth;
-    size.height = canvas.clientHeight;
+    size.height = parseFloat(getComputedStyle(canvas).minHeight) || screen; // 100svh, lihat .stage di base.css
     size.aspect = size.width / size.height;
+    size.share = size.height / screen;
+    overscan.setShare(size.share);
     renderer.setPixelRatio(resolution.ratio);
-    renderer.setSize(size.width, size.height, false);
+    renderer.setSize(size.width, screen, false);
     entries.forEach((entry) => entry.actor?.resize(size));
   }
 
@@ -61,26 +79,17 @@ export function createStage({ canvas, quality, reducedMotion }) {
     return { load: () => loader.load(entry) };
   }
 
-  function draw({ actor, chapter }) {
-    const { view, top, bottom } = chapter.area;
-    renderer.setScissorTest(true);
-    renderer.setViewport(0, -view, size.width, size.height);
-    renderer.setScissor(0, size.height - bottom, size.width, bottom - top);
-    renderer.clear();
-    renderer.render(actor.scene, actor.camera);
-  }
-
   function frame(time, elapsed) {
     if (lost) return;
     const dt = Math.min(MAX_STEP, elapsed);
     settle(dt);
-    const speed = travel(window.scrollY / size.height, elapsed);
-    entries.filter((entry) => isWanted(entry.chapter.area, size.height, speed)).forEach((entry) => loader.load(entry));
+    const speed = travel(window.scrollY / screen, elapsed);
+    entries.filter((entry) => isWanted(entry.chapter.area, screen, speed)).forEach((entry) => loader.load(entry));
     const shown = entries.filter((entry) => entry.actor && entry.chapter.visible);
     canvas.style.visibility = shown.length ? 'visible' : 'hidden'; // kalau tidak, gambar terakhir tetap tertinggal di kanvas
     shown.forEach((entry) => {
       entry.actor.update({ progress: entry.chapter.shown, time, dt, pointer });
-      draw(entry);
+      drawChapter({ renderer, overscan, width: size.width, screen }, entry);
     });
     if (shown.length && resolution.watch(elapsed)) renderer.setPixelRatio(resolution.ratio);
   }

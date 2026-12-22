@@ -1,7 +1,7 @@
+import { isWide } from '../../lib/layout.js';
 import { lerp } from '../../lib/math.js';
 
 export const FOV = 28; // derajat
-export const WIDE_FROM = 1.1; // rasio layar; di bawah ini teks berada di bawah gambar
 
 /** Tinggi layar dalam satuan konter, untuk setiap satu satuan jarak kamera. */
 const REACH = 2 * Math.tan((FOV * Math.PI) / 360);
@@ -37,4 +37,4 @@ function frameTall({ aspect }, far) {
  * Jarak kamera dan geseran gambar (bagian lebar dan tinggi layar) supaya hidangan tidak tertutup teks atau kartu menu.
  * `cardLeft` = tepi kiri kartu, 0 sampai 1. `far` = 0 saat satu hidangan disajikan, 1 saat seluruh meja terlihat.
  */
-export const frameTable = (screen, far) => (screen.aspect > WIDE_FROM ? frameWide(screen, far) : frameTall(screen, far));
+export const frameTable = (screen, far) => (isWide(screen.aspect) ? frameWide(screen, far) : frameTall(screen, far));

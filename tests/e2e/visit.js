@@ -47,18 +47,28 @@ export function useVisits() {
   return (options) => visit(browser, options);
 }
 
-/** Bagian kotak `clip` di layar yang berwarna merah tuna, 0 sampai 1. Membuktikan adegan 3D benar-benar tergambar. */
-export async function redShare(page, clip) {
+const SAMPLES = 64; // kolom contoh warna; cukup untuk mengukur luas, tidak untuk menilai detail
+
+/** Bagian kotak `clip` di layar yang warnanya memenuhi `matches(r, g, b)`, 0 sampai 1. */
+export async function pixelShare(page, clip, matches) {
   const picture = (await page.screenshot({ clip })).toString('base64');
-  return page.evaluate(async (data) => {
+  const colours = await page.evaluate(async ([data, columns]) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
-    const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
-    context.drawImage(image, 0, 0);
-    const { data: pixels } = context.getImageData(0, 0, image.width, image.height);
-    let red = 0;
-    for (let i = 0; i < pixels.length; i += 4) red += Number(pixels[i] > 110 && pixels[i] > pixels[i + 1] * 2);
-    return red / (pixels.length / 4);
-  }, picture);
+    const rows = Math.max(1, Math.round((columns * image.height) / image.width));
+    const context = new OffscreenCanvas(columns, rows).getContext('2d');
+    context.drawImage(image, 0, 0, columns, rows);
+    return [...context.getImageData(0, 0, columns, rows).data];
+  }, [picture, SAMPLES]);
+  const pixels = Array.from({ length: colours.length / 4 }, (_, i) => colours.slice(i * 4, i * 4 + 3));
+  return pixels.filter((pixel) => matches(...pixel)).length / pixels.length;
 }
+
+/** Bagian yang berwarna merah tuna. Membuktikan adegan 3D benar-benar tergambar. */
+export const redShare = (page, clip) => pixelShare(page, clip, (r, g) => r > 110 && r > g * 2);
+
+/** Menggulir ke `screens` layar di bawah tepi atas sebuah bagian halaman. */
+export const scrollInto = (page, selector, screens) => page.evaluate(([to, y]) => {
+  window.scrollTo(0, document.querySelector(to).getBoundingClientRect().top + window.scrollY + y * window.innerHeight);
+}, [selector, screens]);

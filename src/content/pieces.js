@@ -4,8 +4,8 @@
  */
 export const PIECES = [
   {
-    key: 'akami', relief: 'akami', kanji: '赤身', name: 'Akami', ground: '#e9dcc0', glow: '#fff6df', ink: 'dark',
-    meaning: { en: 'Lean bluefin tuna', id: 'Tuna sirip biru, bagian tanpa lemak' },
+    key: 'akami', relief: 'akami', kanji: '赤身', name: 'Akami', ground: '#e9dfc9', glow: '#fff6df', ink: 'dark',
+    meaning: { en: 'Lean bluefin tuna', id: 'Tuna sirip biru tanpa lemak' },
     line: {
       en: 'The heart of the honmaguro. No marbling to hide behind, only a deep, clean flavour.',
       id: 'Jantung honmaguro. Tanpa lemak yang menutupi, hanya rasa yang dalam dan bersih.',

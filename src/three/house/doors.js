@@ -51,7 +51,7 @@ export async function createDoors({ facade, base, renderer }) {
   const leaves = [[left, -1], [right, 1]].map(([map, side]) => {
     const leaf = createLeaf(map, uniforms, { width, height, side });
     leaf.position.set(center.x + side * width, center.y, center.z);
-    leaf.renderOrder = facade.mesh.renderOrder + 1;
+    leaf.renderOrder = facade.order + 1;
     group.add(leaf);
     return { leaf, side };
   });
@@ -62,5 +62,5 @@ export async function createDoors({ facade, base, renderer }) {
       leaf.material.uniforms.uTurn.value = amount;
     });
   }
-  return { group, center, setOpen };
+  return { group, center, opening: { wide: width, tall: height / 2 }, setOpen };
 }

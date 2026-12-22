@@ -1,6 +1,6 @@
 import { STEPS } from '../content/steps.js';
 import { clamp, mapRange } from '../lib/math.js';
-import { HERO_OUT, SCRIPT_END, STEP_STARTS, stepAt } from '../three/nigiri/script.js';
+import { HERO_OUT, SCRIPT_END, TEXT_STARTS, stepAt } from '../three/nigiri/script.js';
 
 const DONE_AT = 0.72; // bagian langkah saat centangnya muncul
 
@@ -42,7 +42,7 @@ export function setupNigiri({ i18n }) {
   function update(progress) {
     const beat = progress * SCRIPT_END;
     const gone = clamp(beat / HERO_OUT);
-    const inside = mapRange(beat, STEP_STARTS[0] - 0.35, STEP_STARTS[0], 0, 1);
+    const inside = mapRange(beat, HERO_OUT, TEXT_STARTS[0], 0, 1);
     [hero, shown].forEach((node) => {
       node.style.setProperty('--gone', gone.toFixed(3));
       node.classList.toggle('is-gone', gone === 1);
@@ -51,10 +51,10 @@ export function setupNigiri({ i18n }) {
     craft.classList.toggle('is-gone', inside === 0);
 
     const current = stepAt(beat);
-    const ends = [...STEP_STARTS.slice(1), SCRIPT_END];
+    const ends = [...TEXT_STARTS.slice(1), SCRIPT_END];
     let done = 0;
     STEPS.forEach((_, i) => {
-      const local = mapRange(beat, STEP_STARTS[i], ends[i], 0, 1);
+      const local = mapRange(beat, TEXT_STARTS[i], ends[i], 0, 1);
       const finished = local >= DONE_AT;
       done += finished ? 1 : 0;
       steps[i].classList.toggle('is-active', i === current);

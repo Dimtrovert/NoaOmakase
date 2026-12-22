@@ -4,13 +4,17 @@ Website profil NOA Omakase, Jl. Menteng Raya No. 37, Menteng, Jakarta. Satu hala
 
 ## Membuka website
 
-Klik dua kali **`Buka Website NOA.bat`**. Browser terbuka sendiri di `http://localhost:4173`. Biarkan jendela hitamnya terbuka selama melihat website.
+Klik dua kali **`Buka Website NOA.bat`**. Browser terbuka sendiri di `http://localhost:4173`. Biarkan jendela hitamnya terbuka selama melihat website. Bila jendela itu masih menyala, klik dua kali lagi cukup membuka browsernya.
 
 `dist/index.html` tidak bisa dibuka langsung dengan klik dua kali, karena browser melarang modul 3D dimuat dari berkas lokal.
 
 ## Memasang di internet
 
-1. Isi `SITE_URL` di baris atas `vite.config.js` dengan domain Anda. Ini membuat gambar pratinjau muncul saat tautan dibagikan di WhatsApp dan Instagram.
+Situs di https://noaomakase.com dibangun otomatis oleh GitHub Pages setiap kali ada perubahan masuk ke cabang `main` di repositorinya. Tidak ada yang perlu diunggah dengan tangan.
+
+Bila pindah domain atau hosting:
+
+1. Ganti `SITE_URL` di baris atas `vite.config.js`. Alamat ini membuat gambar pratinjau muncul saat tautan dibagikan di WhatsApp dan Instagram.
 2. Jalankan `npm run build`.
 3. Unggah seluruh isi folder `dist/` ke hosting apa pun (Netlify, Vercel, Cloudflare Pages, cPanel). Tidak perlu server atau database.
 
@@ -34,7 +38,7 @@ Yang perlu perhatian:
 
 - **Acara.** Pengumuman Natal hilang sendiri setelah 25 Desember 2026 pukul 23.00 WIB. Acara berikutnya cukup ditambahkan ke `EVENTS` di `facts.js`, lengkap dengan tanggal, teks dua bahasa, dan foto.
 - **Hari libur.** Ubah `OPENING.days` di `facts.js`, lalu sesuaikan juga tulisan "Tuesday to Sunday" dan "Closed on Mondays" di `nigiri.html`, `reserve.html`, `index.html`, `id.js`, dan `messages.js`.
-- **Foto hidangan baru.** Hidangan 3D butuh foto tanpa latar dan data kedalaman, jadi menambah hidangan yang belum punya foto perlu bantuan pengembang.
+- **Foto hidangan baru.** Hidangan 3D butuh foto tanpa latar dan data kedalaman, jadi menambah hidangan yang belum punya foto perlu bantuan pengembang. Begitu juga foto rumah dan foto kartu menu di awal "Satu malam": pasangannya ada di `public/data/`, dan `facade-plate.webp` adalah dinding rumah tanpa pepohonan yang terlihat saat kamera melewati taman.
 - **Layanan luar** seperti Google Analytics. Situs ini hanya mengizinkan berkasnya sendiri. Tambahkan alamat layanannya ke `CONTENT_POLICY` di `vite.config.js`.
 
 ## Perintah
@@ -61,10 +65,14 @@ src/
     stage.js       satu kanvas untuk semua bab, menurunkan ketajaman bila perangkat lambat
     scene-loader.js  memuat tiap bab saat hampir terlihat, dan memuat ulang bila GPU terputus
     travel.js      menentukan bab mana yang perlu dimuat dari arah dan kecepatan gulir
+    overscan.js    melanjutkan gambar sampai ke bawah bilah browser di ponsel
+    shared/photo-depth.js  foto biasa yang diberi kedalaman, dipakai rumah dan awal "Satu malam"
 tools/             pembuat data nasi dan font Jepang, tidak ikut diunggah
 ```
 
 Adegan 3D dibangun dengan three.js. Nigiri pembuka sepenuhnya geometri 3D: setiap butir nasi dihitung satu per satu agar tidak saling menembus. Hidangan lain dan ruangan memakai foto asli NOA yang diberi kedalaman.
+
+Dua variabel CSS mengatur tepi layar di ponsel. `--shore` adalah warna tepi tiap bagian: gambar melebur ke warna itu, dan bilah browser ikut memakainya. `--ledge` adalah tinggi bilah bawah, sehingga teks selalu berada di atasnya.
 
 Pengunjung dengan setelan "kurangi gerakan" mendapat versi tenang, dan perangkat tanpa WebGL mendapat foto sebagai ganti adegan 3D.
 

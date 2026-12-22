@@ -87,7 +87,7 @@ async function startStage() {
   setLoaded(0.45);
   const next = createStage({ canvas, quality: detectQuality(), reducedMotion });
   const first = attachScenes(next, parts, {
-    lamps, pieces: pieces.state, placeLabels: arrival.placeLabels, cardEdge: evening.cardEdge,
+    lamps, pieces: pieces.state, placeLabels: arrival.placeLabels, card: evening.card,
   });
   next.resize();
   await Promise.all([first.load(), document.fonts.ready]);

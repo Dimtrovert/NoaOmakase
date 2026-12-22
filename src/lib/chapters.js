@@ -18,7 +18,7 @@ export function createChapters({ reducedMotion, screenHeight }) {
   let screen = 1;
 
   function add({ section, onProgress = () => {} }) {
-    const chapter = { section, onProgress, top: 0, height: 1, shown: 0, area: null, visible: false };
+    const chapter = { section, onProgress, top: 0, height: 0, shown: 0, area: null, visible: false }; // tinggi 0: belum terlihat sampai diukur
     chapters.push(chapter);
     return chapter;
   }

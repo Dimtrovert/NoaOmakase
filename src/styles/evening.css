@@ -1,9 +1,10 @@
-/* marmer muncul dari gelap, bukan dari sebuah garis */
-.chapter--evening { position: relative; }
-.chapter--evening::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 46svh; pointer-events: none; background: linear-gradient(var(--ink), transparent); }
-.chapter--evening { height: 860svh; background: var(--ink); }
+/*
+  Adegan ini sudah siap satu layar lebih awal, di balik bagian chef. Saat bagian chef terangkat, foto meja dan
+  judulnya langsung terlihat, jadi tidak ada layar kosong di antaranya.
+*/
+.chapter--evening { height: 980svh; margin-top: -100lvh; scroll-margin-top: -100lvh; background: var(--ink); }
 .chapter--evening.is-live { background: none; }
-.is-calm .chapter--evening { height: 640svh; }
+.is-calm .chapter--evening { height: 720svh; }
 .chapter--evening .chapter__view::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(11 7 6 / .82) 0%, rgb(11 7 6 / .45) 30%, transparent 52%), linear-gradient(0deg, rgb(11 7 6 / .8), transparent 22%);
@@ -11,19 +12,21 @@
 }
 .chapter--evening.is-finale .chapter__view::before { opacity: .55; }
 .courses { position: absolute; left: var(--edge); bottom: calc(var(--ledge) + clamp(3rem, 13svh, 8rem)); width: min(31rem, 38vw); }
-.course { position: absolute; left: 0; bottom: 0; width: 100%; visibility: hidden; transition: visibility 0s .6s; }
+.course { position: absolute; left: 0; bottom: 0; width: 100%; visibility: hidden; transition: visibility 0s var(--leave); }
 .course--intro, .course--finale { width: min(56rem, 66vw); }
-.course > * { opacity: 0; translate: 0 1.75rem; transition: opacity .5s, translate .7s var(--out); }
+.course > * { opacity: 0; translate: 0 1.75rem; transition: opacity var(--leave), translate .5s var(--out); }
 .course.is-past > * { translate: 0 -1.75rem; }
 .course.is-active { visibility: visible; transition-delay: 0s; }
-.course.is-active > * { opacity: 1; translate: 0 0; transition: opacity .8s .12s, translate 1s .12s var(--out); }
-.course.is-active > :nth-child(3) { transition-delay: .24s; }
+.course.is-active > * { opacity: 1; translate: 0 0; transition: opacity .7s var(--leave), translate .9s var(--leave) var(--out); }
+.course.is-active > :nth-child(3) { transition-delay: calc(var(--leave) + .12s); }
 .course__term { display: flex; align-items: baseline; gap: .7rem; font-size: 1.125rem; }
 .course__term span { font: 400 2.25rem/1 var(--mincho); }
 .course__term i { font-style: normal; opacity: .65; }
 .course__title { margin-top: 1.1rem; font-size: clamp(2.6rem, 4.7vw, 5rem); }
 .course__line { margin-top: 1rem; max-width: min(26rem, 32vw); font-size: 1.1875rem; color: rgb(251 246 232 / .86); }
-.course--intro .course__title, .course--finale .course__title { margin-top: 0; font-size: clamp(3rem, min(7vw, 13svh), 7.4rem); }
+/* judul pembuka berdiri di atas foto: hurufnya lebih muda supaya terbaca */
+.courses .course--intro em { background-image: linear-gradient(96deg, #ffe6bf, #ffbe70 55%, #ff9d4d); }
+.course--intro .course__title, .course--finale .course__title { margin-top: 0; font-size: clamp(3rem, min(5.9vw, 13svh), 7.4rem); }
 
 /* Kartu menu mengikuti kartu cetak NOA: kanji tebal di kiri, nama hidangan di kanan. */
 .paper {
@@ -31,7 +34,12 @@
   background: linear-gradient(158deg, #fdfaf1, #f1ead9 70%, #e9e0cb); box-shadow: 0 2.5rem 5rem -1.5rem rgb(0 0 0 / .85), 0 0 0 1px rgb(255 255 255 / .18) inset;
   transform: translateY(calc(-50% + (1 - var(--shown, 1)) * 14svh)) perspective(90rem) rotateY(-7deg) rotateX(2deg) rotate(.6deg); opacity: var(--shown, 1);
 }
+.paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #78481e; opacity: 0; }
 .paper.is-away { visibility: hidden; }
+/* Terbang dari foto pembuka ke tempatnya (lihat card-flight.js). Begitu adegan 3D tidak tampil, kartu kembali ke letak di atas. */
+.is-live .paper.is-flying { visibility: visible; transform: var(--flight); transform-origin: 0 0; opacity: var(--print); clip-path: var(--cover); }
+/* selagi masih di atas serbet, kertasnya ikut diterangi cahaya hangat di foto itu */
+.is-live .paper.is-flying::after { opacity: calc(var(--dusk) * .3); }
 .paper__logo { width: 5.25rem; margin: 0 auto 1.25rem; fill: currentColor; }
 .paper__list { display: grid; gap: .72rem; }
 .paper__list li { display: grid; grid-template-columns: 5.4rem 1fr; gap: .75rem; align-items: start; color: #7a6f62; transition: color .6s; }
@@ -65,14 +73,14 @@
   .paper__note { display: none; }
 }
 @media (max-aspect-ratio: 11/10) {
-  .chapter--evening { height: 800svh; }
-  .chapter--evening .chapter__view::before { background: linear-gradient(0deg, rgb(11 7 6 / .94) 16%, rgb(11 7 6 / .5) 40%, transparent 58%); }
-  .courses { right: var(--edge); width: auto; bottom: 4.5rem; }
+  .chapter--evening { height: 900svh; }
+  .chapter--evening .chapter__view::before { background: linear-gradient(0deg, rgb(11 7 6 / .94) calc(var(--ledge) + 16svh), rgb(11 7 6 / .5) calc(var(--ledge) + 40svh), transparent calc(var(--ledge) + 58svh)); }
+  .courses { right: var(--edge); width: auto; bottom: calc(var(--ledge) + 4.5rem); }
   .course, .course--intro, .course--finale { width: 100%; }
   .course__title { margin-top: .7rem; font-size: clamp(2.4rem, 11vw, 4.6rem); }
   .course__line { margin-top: .7rem; font-size: 1.0625rem; min-height: 4.7em; max-width: none; }
   /* di ponsel kartu menu baru disodorkan di akhir */
-  .paper { right: var(--edge); left: var(--edge); top: auto; bottom: 1.25rem; width: auto; padding: 1.1rem 1.1rem 1rem; opacity: 0; visibility: hidden; transform: translateY(6rem) rotate(.5deg); transition: opacity .6s, transform .9s var(--out), visibility 0s .6s; }
+  .paper { right: var(--edge); left: var(--edge); top: auto; bottom: calc(var(--ledge) + 1.25rem); width: auto; padding: 1.1rem 1.1rem 1rem; opacity: 0; visibility: hidden; transform: translateY(6rem) rotate(.5deg); transition: opacity .6s, transform .9s var(--out), visibility 0s .6s; }
   .paper.is-set { opacity: 1; visibility: visible; transform: rotate(.5deg); transition-delay: 0s; }
   .paper__logo { width: 4rem; margin-bottom: .8rem; }
   .paper__list { gap: .32rem; }
@@ -90,7 +98,7 @@
   .paper__dishes, .paper__note { display: none; }
 }
 @media (max-height: 34rem) and (min-aspect-ratio: 11/10) {
-  .paper { width: 12.5rem; top: calc(50% + 1.9rem); padding: 1rem 1.1rem .9rem; }
+  .paper { width: 12.5rem; top: calc(50% - var(--ledge) / 2 + 1.9rem); padding: 1rem 1.1rem .9rem; }
   .paper__logo { width: 3.75rem; margin-bottom: .6rem; }
   .paper__list { gap: .3rem; }
   .paper__button { min-height: 2.6rem; margin-top: .8rem; }

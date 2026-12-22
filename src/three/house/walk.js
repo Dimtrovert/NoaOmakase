@@ -4,8 +4,8 @@ import gsap from 'gsap';
 export const STOPS = [
   { from: 0, to: 1.05 },
   { from: 2.25, to: 3.2 },
-  { from: 4.0, to: 5.05 },
-  { from: 6.1, to: 7.4 },
+  { from: 4.0, to: 4.85 },
+  { from: 5.75, to: 7.4 },
 ];
 export const WALK_END = 7.4;
 
@@ -46,11 +46,11 @@ function walkThrough(line, state, { lobby, corridor, counter }) {
   line.to(state, { x: counter.x, y: counter.y, z: counter.z - 0.42, duration: 2.0, ease: 'sine.inOut' }, 3.95)
     .fromTo(state, { pitch: 0 }, { pitch: -4.5, duration: 0.5, immediateRender: false }, 3.5)
     .to(state, { pitch: 0, duration: 1.1 }, 4.5)
-    .to(state, { dim: 0.06, duration: 0.8, ease: 'sine.in' }, 4.85)
-    .to(state, { fadeCorridor: 1.25, duration: 0.8 }, 5.1)
-    .to(state, { room: 3, duration: 0.6 }, 5.3);
-  // konter: lampu menyala
-  line.to(state, { power: 1, duration: 0.75, ease: 'sine.inOut' }, 5.95)
+    .to(state, { dim: 0.5, duration: 0.8, ease: 'sine.in' }, 4.6)
+    .to(state, { fadeCorridor: 1.25, duration: 0.75 }, 4.8)
+    .to(state, { room: 3, duration: 0.6 }, 5.0);
+  // konter: lampunya sudah separuh menyala saat lorong melebur, jadi layar tidak pernah gelap total
+  line.to(state, { power: 1, duration: 1.3, ease: 'sine.inOut' }, 4.45)
     .fromTo(state, { z: counter.z - 0.42 }, { z: counter.z, duration: 1.45, ease: 'sine.out', immediateRender: false }, 5.95);
 }
 
@@ -59,6 +59,5 @@ function stepThrough(line, state) {
   line.set(state, { dusk: 1, door: 1 }, 1.4)
     .set(state, { room: 1 }, 1.65)
     .set(state, { room: 2, fadeLobby: 1.25 }, 3.6)
-    .set(state, { room: 3, fadeCorridor: 1.25 }, 5.5)
-    .set(state, { power: 1 }, 5.9);
+    .set(state, { room: 3, fadeCorridor: 1.25, power: 1 }, 5.5);
 }

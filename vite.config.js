@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { fillFacts } from './src/lib/facts-text.js';
 
-/** Isi setelah punya domain, mis. 'https://noaomakase.com', supaya gambar pratinjau tautan muncul di WhatsApp dan Instagram. */
+/** Alamat situs, supaya gambar pratinjau tautan muncul di WhatsApp dan Instagram. Kosongkan bila belum punya domain. */
 const SITE_URL = 'https://noaomakase.com';
 const INCLUDE = /<!--\s*include:\s*([\w./-]+)\s*-->/g;
 
-/** Menyusun index.html dari potongan `<!-- include: src/sections/hero.html -->`. */
+/** Menyusun index.html dari potongan `<!-- include: src/sections/nigiri.html -->`. */
 function htmlPartials() {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').trim();
   const expand = (html) => html.replace(INCLUDE, (_, path) => expand(read(path)));

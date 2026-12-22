@@ -50,6 +50,17 @@ function setupMenu(scroll) {
   });
 }
 
+/** Latar halaman, dan bilah browser di ponsel, ikut berwarna seperti tepi bagian yang sedang dilihat (--shore di CSS). */
+function createShorePainter() {
+  const root = document.documentElement;
+  const theme = document.querySelector('meta[name="theme-color"]');
+  return (area) => {
+    const colour = getComputedStyle(area).getPropertyValue('--shore').trim();
+    root.style.backgroundColor = colour;
+    theme.content = colour;
+  };
+}
+
 /** Warna header mengikuti bagian halaman yang sedang berada di bawahnya. */
 function setupTone(scroll) {
   const bar = document.querySelector('[data-bar]');
@@ -58,10 +69,12 @@ function setupTone(scroll) {
   const links = [...bar.querySelectorAll('.bar__links a')];
   const card = document.querySelector('[data-paper]');
   const tall = window.matchMedia(TALL_SCREEN);
-  const covers = (y) => (area) => { const r = area.getBoundingClientRect(); return r.top <= y && r.bottom > y; };
+  /** Bab malam menunggu di balik bagian chef, jadi baru mulai terlihat di tepi bawah bagian itu. */
+  const visibleTop = (area) => (area.hasAttribute('data-behind') ? area.previousElementSibling.getBoundingClientRect().bottom : area.getBoundingClientRect().top);
+  const covers = (y) => (area) => visibleTop(area) <= y && area.getBoundingClientRect().bottom > y;
   const at = (y) => areas.findLast(covers(y));
-  /** Di ponsel kartu menu selebar layar, jadi ikut lewat di bawah header. */
-  const underBar = (y) => (tall.matches && covers(y)(card) ? card : at(y));
+  const paintShore = createShorePainter();
+  let painted = null;
   let lastY = 0;
   let stale = true;
   window.addEventListener('noa:tone', () => { stale = true; });
@@ -69,8 +82,12 @@ function setupTone(scroll) {
   scroll.onFrame(() => {
     const y = window.scrollY;
     if (y === lastY && !stale) return;
+    const underBar = bar.offsetHeight / 2;
+    const area = at(underBar);
+    if (area && (stale || area !== painted)) paintShore(area);
+    painted = area;
     stale = false;
-    const top = underBar(bar.offsetHeight / 2);
+    const top = tall.matches && covers(underBar)(card) ? card : area; // di ponsel kartu menu selebar layar, jadi ikut lewat di bawah header
     const bottom = at(window.innerHeight - ledge.offsetHeight / 2);
     bar.dataset.tone = top?.dataset.tone ?? 'dark';
     ledge.dataset.tone = bottom?.dataset.tone ?? 'dark';
