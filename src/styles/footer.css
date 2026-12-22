@@ -1,0 +1,12 @@
+.footer { background: var(--ink); overflow: clip; padding: clamp(4rem, 14svh, 9rem) var(--edge) 2rem; }
+.footer__sign { position: relative; }
+.footer__word { width: 100%; height: auto; fill: var(--paper); overflow: visible; }
+.footer__piece { position: absolute; left: 43%; top: 50%; width: 47%; translate: 0 -46%; filter: drop-shadow(0 2.4rem 2rem rgb(0 0 0 / .6)); rotate: 0deg; }
+.footer__row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; margin-top: clamp(3.5rem, 10svh, 6.5rem); }
+.footer__row p:first-child { font: 300 italic 1.75rem/1.2 var(--serif); }
+.footer__row p:nth-child(2) { opacity: .7; }
+
+@media (max-aspect-ratio: 11/10) {
+  .footer__piece { left: 37%; width: 57%; top: 58%; }
+  .footer__row { display: grid; }
+}

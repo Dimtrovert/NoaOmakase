@@ -1,0 +1,126 @@
+.chapter--nigiri { height: 880svh; }
+.chapter--nigiri .anchor { top: 178svh; }
+.is-calm .chapter--nigiri { height: 700svh; }
+
+/* bayangan lembut di sisi teks supaya selalu terbaca */
+.chapter--nigiri .chapter__view::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgb(11 7 6 / .78) 0%, rgb(11 7 6 / .5) 26%, transparent 56%), linear-gradient(0deg, rgb(11 7 6 / .8), transparent 24%);
+}
+/* Unsur pembuka mengalir dalam satu kolom. Sisa ruang dibagi di atas judul dan di atas baris fakta,
+   jadi di layar pendek jaraknya merapat, tidak pernah bertumpuk. */
+.hero {
+  position: absolute; inset: 0; padding: var(--bar) var(--edge) calc(var(--ledge) + clamp(1rem, 3.4svh, 2.25rem));
+  display: grid; grid-template-columns: minmax(0, 40rem); grid-template-rows: 2.4fr repeat(4, auto) minmax(1.25rem, 1fr) auto; align-items: start;
+}
+.hero > * { grid-column: 1; }
+.hero__place { grid-row: 2; margin-bottom: .75rem; font-size: 1.125rem; opacity: .85; }
+.hero__title {
+  grid-row: 3; font-size: clamp(3.4rem, min(7.4vw, 14svh), 8.2rem); line-height: .95; letter-spacing: -.03em; margin-left: -.04em;
+}
+.hero__title em, .step__title em, .course__title em, .walk em {
+  background: linear-gradient(96deg, #ffd49b 4%, var(--uni) 46%, var(--ember) 98%); background-clip: text; -webkit-background-clip: text;
+  color: transparent; padding: 0 .12em .12em 0; margin-right: -.12em;
+}
+.hero__lead { grid-row: 4; max-width: min(31rem, 34vw); text-wrap: pretty; margin-top: 1.4rem; font-size: 1.1875rem; opacity: .86; }
+.hero__actions { grid-row: 5; display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 1.7rem; }
+.hero__facts { grid-row: 7; display: flex; gap: clamp(1.5rem, 3.4vw, 3.5rem); }
+.hero__facts dt { font-size: 1rem; opacity: .65; }
+.hero__facts dd { font: 400 1.3125rem/1.3 var(--serif); }
+.hero__shown {
+  position: absolute; right: var(--edge); bottom: calc(var(--ledge) + clamp(1.5rem, 4svh, 2.5rem)); padding: .95rem 1.35rem 1.05rem; display: grid;
+  font-size: 1rem; line-height: 1.4;
+}
+.hero__shown span:first-child { opacity: .65; }
+.hero__shown strong { font: 400 1.3125rem/1.3 var(--serif); }
+/* `will-change`: teks yang memudar mengikuti gulir punya lapisan sendiri, jadi tidak digambar ulang tiap frame.
+   Tidak dipakai di .craft, karena efek kaca pada tiketnya akan hilang. */
+.hero, .hero__shown { opacity: calc(1 - var(--gone, 0)); translate: 0 calc(var(--gone, 0) * -3.5rem); will-change: opacity, translate; }
+.hero.is-gone, .hero__shown.is-gone { visibility: hidden; }
+
+/* Teks hero datang bersama lampu konter. */
+.hero > *, .hero__shown { transition: opacity 1.4s var(--out), filter 1.4s var(--out); }
+html:not(.is-ready) .hero > *, html:not(.is-ready) .hero__shown { opacity: 0; filter: blur(8px); }
+.is-ready .hero__place { transition-delay: .5s; }
+.is-ready .hero__title { transition-delay: .6s; }
+.is-ready .hero__lead { transition-delay: .85s; }
+.is-ready .hero__actions { transition-delay: 1s; }
+.is-ready .hero__facts { transition-delay: 1.15s; }
+
+.craft { position: absolute; inset: 0; opacity: var(--in, 0); }
+.craft.is-gone { visibility: hidden; }
+.craft__heading { position: absolute; left: var(--edge); top: calc(var(--bar) + clamp(.5rem, 4svh, 2.5rem)); font: 400 1.125rem/1.4 var(--sans); opacity: .7; }
+.craft__steps { position: absolute; left: var(--edge); top: 50%; width: min(32rem, 40vw); }
+.step {
+  position: absolute; left: 0; top: 0; width: 100%; display: grid; grid-template-columns: auto 1fr; column-gap: .5rem; align-items: end;
+  transform: translateY(-46%); visibility: hidden; transition: visibility 0s .6s;
+}
+.step.is-active { visibility: visible; transition-delay: 0s; }
+.step__number {
+  font: 300 clamp(7rem, min(15.5vw, 28svh), 16rem)/.8 var(--serif); letter-spacing: -.05em; margin-left: -.05em; padding-right: .06em;
+  background: linear-gradient(178deg, #ffd9a8 8%, var(--uni) 42%, rgb(226 83 44 / .1) 96%); background-clip: text; -webkit-background-clip: text; color: transparent;
+}
+/* Pemanasan: angka pertama digambar samar di balik layar pembuka. Browser butuh ±0,25 detik untuk
+   menyiapkan huruf besar bergradasi, dan lebih baik terjadi di sana daripada saat tamu mulai menggulir. */
+html:not(.is-ready) .craft { opacity: .02; }
+html:not(.is-ready) .step:first-child .step__number { visibility: visible; opacity: 1; }
+.step__kanji { writing-mode: vertical-rl; font: 400 1.75rem/1.2 var(--mincho); letter-spacing: .12em; padding-bottom: .4rem; opacity: .9; justify-self: start; }
+.step__title { grid-column: 1 / -1; max-width: 29vw; margin-top: 1.6rem; font-size: clamp(2.5rem, 4.6vw, 4.9rem); }
+.step__line { grid-column: 1 / -1; margin-top: .9rem; max-width: min(27rem, 31vw); font-size: 1.1875rem; opacity: .86; }
+.step > * { opacity: 0; translate: 0 1.75rem; transition: opacity .5s, translate .7s var(--out); }
+.step.is-past > * { translate: 0 -1.75rem; }
+.step.is-active > * { opacity: 1; translate: 0 0; transition: opacity .8s .12s, translate 1s .12s var(--out); }
+.step.is-active .step__title { transition-delay: .2s; }
+.step.is-active .step__line { opacity: .86; transition-delay: .3s; }
+
+.ticket { position: absolute; right: var(--edge); bottom: calc(var(--ledge) + clamp(1.5rem, 4svh, 2.5rem)); width: 12.5rem; padding: .95rem 1.2rem .85rem; }
+.ticket__title { font-size: 1rem; opacity: .65; margin-bottom: .45rem; }
+.ticket li { display: flex; justify-content: space-between; align-items: baseline; padding: .17rem 0; opacity: .4; transition: opacity .5s; }
+.ticket li span { font: 400 1rem/1.4 var(--mincho); opacity: .8; }
+.ticket li::before {
+  content: ''; flex: none; align-self: center; width: .8rem; height: .45rem; margin-right: .8rem; border: solid var(--uni); border-width: 0 0 1.5px 1.5px;
+  rotate: -45deg; translate: 0 -.12rem; clip-path: inset(-2px 100% -2px -2px); transition: clip-path .5s .1s var(--out);
+}
+.ticket li b { font: 400 1.125rem/1.4 var(--serif); margin-right: auto; }
+.ticket li.is-done, .ticket li.is-now { opacity: 1; }
+.ticket li.is-done::before { clip-path: inset(-2px); }
+.ticket__foot { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid rgb(251 246 232 / .14); font: 400 1.3125rem/1.3 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+
+@media (max-aspect-ratio: 11/10) {
+  .chapter--nigiri .chapter__view::before { background: linear-gradient(0deg, rgb(11 7 6 / .92) 18%, rgb(11 7 6 / .55) 42%, transparent 62%); }
+  .hero { grid-template-columns: 1fr; grid-template-rows: 1fr repeat(6, auto); padding-bottom: clamp(1.25rem, 3svh, 2rem); }
+  .hero__place { margin-bottom: .5rem; }
+  .hero__title { font-size: clamp(3rem, 14.2vw, 6rem); }
+  .hero__lead { max-width: 31rem; margin-top: .9rem; font-size: 1.0625rem; }
+  .hero__actions { margin-top: 1.25rem; gap: .5rem; }
+  .hero__facts { margin-top: 1.35rem; justify-content: space-between; gap: 1rem; }
+  .hero__facts dt { font-size: .9375rem; }
+  .hero__facts dd { font-size: 1.0625rem; }
+  .hero__shown { display: none; }
+  .craft__heading { top: calc(var(--bar) + .5rem); font-size: 1rem; }
+  .craft__steps { top: auto; bottom: 4.5rem; width: auto; right: var(--edge); }
+  .step { top: auto; bottom: 0; transform: none; }
+  .step__number { font-size: clamp(6rem, 27vw, 11rem); }
+  .step__kanji { font-size: 1.4rem; }
+  .step__title { max-width: none; margin-top: .9rem; font-size: clamp(2.3rem, 10.5vw, 4.4rem); }
+  .step__line { max-width: none; margin-top: .6rem; font-size: 1.0625rem; min-height: 4.7em; }
+  .ticket { display: none; }
+  .dashes { bottom: 2rem; }
+}
+/* Ponsel: kedua tombol sebaris dan cukup dua fakta, supaya teks tidak naik menimpa nigiri. */
+@media (max-aspect-ratio: 11/10) and (max-width: 40rem) {
+  .hero__actions .pill { padding-inline: .95rem; font-size: clamp(.9375rem, 4.15vw, 1.125rem); }
+  .hero__facts { justify-content: flex-start; gap: 2.25rem; }
+  .hero__facts > :last-child { display: none; }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 42rem) {
+  .hero__lead, .hero__facts { display: none; }
+}
+
+@media (max-height: 38rem) and (min-aspect-ratio: 11/10) {
+  .hero__facts { display: none; }
+}
+/* iPad mendatar: tiket bahan akan menutupi nigirinya */
+@media (max-width: 70rem) {
+  .ticket { display: none; }
+}

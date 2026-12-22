@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NOA Omakase | Japanese omakase in Menteng, Jakarta</title>
+  <meta name="description" content="An intimate Japanese omakase counter in a 19th-century heritage house in Menteng, Jakarta. Led by Executive Chef Rei Maruyama. Reservation only, Tuesday to Sunday from {{opens}}.">
+  <meta name="theme-color" content="#0b0706">
+  <meta property="og:type" content="restaurant">
+  <meta property="og:site_name" content="NOA Omakase">
+  <meta property="og:title" content="NOA Omakase, Menteng, Jakarta">
+  <meta property="og:description" content="Leave it to the chef. One counter, a menu that follows the seasons, and a 19th-century house in Menteng.">
+  <meta property="og:image" content="./img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles/index.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "NOA Omakase",
+    "servesCuisine": ["Japanese", "Omakase", "Sushi"],
+    "acceptsReservations": "https://wa.me/{{whatsapp}}",
+    "telephone": "+{{whatsapp}}",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jl. Menteng Raya No. 37, RT.1/RW.10, Kebon Sirih",
+      "addressLocality": "Menteng, Jakarta Pusat",
+      "addressRegion": "DKI Jakarta",
+      "postalCode": "10340",
+      "addressCountry": "ID"
+    },
+    "hasMap": "https://maps.app.goo.gl/hXzYtsqn6bfEJh5Y7",
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "{{opensIso}}",
+      "closes": "{{closesIso}}"
+    },
+    "sameAs": ["https://instagram.com/noaomakase"]
+  }
+  </script>
+</head>
+<body>
+  <div class="symbols" aria-hidden="true">
+    <!-- include: src/content/logo-symbols.svg -->
+  </div>
+  <a class="skip" href="#evening" data-t="skip">Skip to the evening menu</a>
+  <!-- include: src/sections/loader.html -->
+  <!-- include: src/sections/header.html -->
+  <canvas class="stage" data-stage aria-hidden="true"></canvas>
+  <main>
+    <!-- include: src/sections/nigiri.html -->
+    <!-- include: src/sections/pieces.html -->
+    <!-- include: src/sections/source.html -->
+    <!-- include: src/sections/house.html -->
+    <!-- include: src/sections/chef.html -->
+    <!-- include: src/sections/evening.html -->
+    <!-- include: src/sections/rooms.html -->
+    <!-- include: src/sections/reserve.html -->
+  </main>
+  <!-- include: src/sections/footer.html -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

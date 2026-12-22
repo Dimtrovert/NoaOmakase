@@ -1,0 +1,29 @@
+<section class="chef" id="chef" aria-labelledby="chef-title">
+  <div class="chef__film">
+    <video data-loop data-src="./video/chef.mp4" muted loop playsinline preload="none" poster="./img/photo/chef-film.webp" aria-label="Hands at work behind the counter: slicing, brushing and shaping sushi" data-t-attr="aria-label:chef.video"></video>
+    <button type="button" class="round film__toggle" data-video-toggle aria-pressed="false" aria-label="Pause video" data-t-attr="aria-label:chef.pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M9 6.5v11l8.5-5.5z"/></svg>
+    </button>
+  </div>
+  <div class="chef__copy">
+    <h2 class="display" id="chef-title" data-t="chef.title">Executive Chef<br><em>Rei Maruyama</em></h2>
+    <p data-t="chef.lead">He leads a counter where Edomae-style sushi meets modern Japanese cooking. Seasonal ingredients come directly from Toyosu Market, and each course is prepared with attention to technique, temperature and balance.</p>
+  </div>
+  <div class="chef__table" data-drift-area>
+    <blockquote>
+      <p data-t="chef.quote">The serene, refined atmosphere of a Japanese omakase, and the lively, cheerful warmth of Indonesian dining, in one room.</p>
+      <footer data-t="chef.quote.source">The idea behind the NOA Omakase Course</footer>
+    </blockquote>
+    <figure class="chef__hands">
+      <img src="./img/photo/chef-hands.webp" srcset="./img/photo/chef-hands-sm.webp 640w, ./img/photo/chef-hands.webp 1200w" sizes="(min-aspect-ratio: 11/10) 40vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async" alt="A chef in a white robe shaping a piece in the palm of one hand" data-t-attr="alt:chef.hands.alt">
+    </figure>
+    <figure class="chef__crab" data-drift="9">
+      <img src="./img/photo/sawagani.webp" srcset="./img/photo/sawagani-sm.webp 640w, ./img/photo/sawagani.webp 1100w" sizes="(min-aspect-ratio: 11/10) 23vw, 44vw" width="1100" height="1375" loading="lazy" decoding="async" alt="A heap of small bright orange river crabs over green leaves" data-t-attr="alt:chef.crab.alt">
+      <figcaption data-t="chef.crab">Sawagani, the small river crab of Japan</figcaption>
+    </figure>
+    <figure class="chef__setting" data-drift="-7">
+      <img src="./img/photo/setting.webp" srcset="./img/photo/setting-sm.webp 640w, ./img/photo/setting.webp 1100w" sizes="(min-aspect-ratio: 11/10) 23vw, 44vw" width="1100" height="1375" loading="lazy" decoding="async" alt="Hands placing a folded napkin and menu on a golden tray at the counter" data-t-attr="alt:chef.setting.alt">
+      <figcaption data-t="chef.setting">The menu, tucked into the napkin at your seat</figcaption>
+    </figure>
+  </div>
+</section>

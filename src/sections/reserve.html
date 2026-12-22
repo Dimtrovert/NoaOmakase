@@ -1,0 +1,78 @@
+<section class="reserve" id="reserve" aria-labelledby="reserve-title">
+  <div class="reserve__intro">
+    <div class="reserve__head">
+      <h2 class="display" id="reserve-title" data-t="reserve.title">Your seat<br><em>is waiting.</em></h2>
+      <p data-t="reserve.lead">NOA is by reservation only. Fill this in and WhatsApp opens with your message ready to send. NOA will confirm it there.</p>
+    </div>
+    <div class="letter">
+      <h3 data-t="form.preview">Your message to NOA</h3>
+      <p class="letter__text" data-form-preview></p>
+    </div>
+    <aside class="notice" data-event-notice aria-labelledby="event-title" hidden>
+      <img width="640" height="800" alt="">
+      <div>
+        <h3 id="event-title"></h3>
+        <p></p>
+        <button type="button" class="text-link" data-pick-date data-t="event.pick">Use this date</button>
+      </div>
+    </aside>
+  </div>
+  <form class="form" data-form novalidate>
+    <div class="field">
+      <label for="f-name" data-t="form.name">Name</label>
+      <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="e-name">
+      <p class="field__error" id="e-name" data-error="name"></p>
+    </div>
+    <div class="field field--half">
+      <label for="f-date" data-t="form.date">Date</label>
+      <input id="f-date" name="date" type="date" required aria-describedby="e-date h-date">
+      <p class="field__hint" id="h-date" data-t="form.date.hint">Closed on Mondays</p>
+      <p class="field__error" id="e-date" data-error="date"></p>
+    </div>
+    <div class="field field--half">
+      <label for="f-guests" data-t="form.guests">Guests</label>
+      <div class="stepper">
+        <button type="button" data-guests="-1" aria-label="One guest fewer" data-t-attr="aria-label:form.fewer">−</button>
+        <input id="f-guests" name="guests" type="number" inputmode="numeric" min="1" max="{{guestLimit}}" value="2" required aria-describedby="e-guests">
+        <button type="button" data-guests="1" aria-label="One guest more" data-t-attr="aria-label:form.more">+</button>
+      </div>
+      <p class="field__error" id="e-guests" data-error="guests"></p>
+    </div>
+    <fieldset class="field">
+      <legend data-t="form.seating">Seating</legend>
+      <div class="choice">
+        <label><input type="radio" name="seating" value="counter" checked><span data-t="form.counter">Omakase counter</span></label>
+        <label><input type="radio" name="seating" value="private"><span data-t="form.private">Private dining</span></label>
+      </div>
+      <p class="field__error" data-error="seating"></p>
+    </fieldset>
+    <div class="field">
+      <label for="f-note" data-t="form.note">Allergies or a special occasion</label>
+      <textarea id="f-note" name="note" rows="2" maxlength="400"></textarea>
+    </div>
+    <button class="pill pill--wide" type="submit" data-t="form.submit">Continue on WhatsApp</button>
+    <p class="form__status" role="status"><span data-form-status></span> <a class="text-link" data-form-link target="_blank" rel="noopener" hidden>WhatsApp</a></p>
+  </form>
+  <div class="visit">
+    <div>
+      <h3 data-t="visit.hours">Hours</h3>
+      <table>
+        <tbody>
+          <tr><th scope="row" data-t="visit.open">Tuesday to Sunday</th><td>{{opens}} – {{closes}}</td></tr>
+          <tr><th scope="row" data-t="visit.monday">Monday</th><td data-t="visit.closed">Closed</td></tr>
+        </tbody>
+      </table>
+      <p class="visit__status" data-status></p>
+    </div>
+    <div>
+      <h3 data-t="visit.address">Address</h3>
+      <address>Jl. Menteng Raya No. 37, RT.1/RW.10<br>Kebon Sirih, Menteng<br>Jakarta Pusat 10340</address>
+      <a class="text-link" href="https://maps.app.goo.gl/hXzYtsqn6bfEJh5Y7" target="_blank" rel="noopener" data-t="visit.map">Open in Google Maps</a>
+    </div>
+    <div>
+      <h3 data-t="visit.contact">Contact</h3>
+      <p><a class="text-link" href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener">WhatsApp {{phone}}</a></p>
+      <p><a class="text-link" href="https://instagram.com/noaomakase" target="_blank" rel="noopener">Instagram @noaomakase</a></p>
+    </div>
+  </div>
+</section>

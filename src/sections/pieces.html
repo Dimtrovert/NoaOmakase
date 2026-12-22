@@ -1,0 +1,21 @@
+<section class="chapter chapter--pieces" id="pieces" data-chapter="pieces" aria-labelledby="pieces-title">
+  <div class="chapter__view">
+    <div class="pieces" data-pieces>
+      <h2 class="pieces__heading" id="pieces-title" data-t="pieces.title">From the counter</h2>
+      <div class="pieces__list" role="tablist" aria-label="Nigiri" aria-orientation="vertical" data-pieces-list></div>
+      <div class="pieces__detail" role="tabpanel" id="piece-panel" aria-live="polite" data-pieces-detail>
+        <p class="pieces__meaning" data-piece-meaning></p>
+        <p class="pieces__line" data-piece-line></p>
+      </div>
+      <div class="pieces__controls">
+        <button type="button" class="round" data-pieces-step="-1" aria-label="Previous piece" data-t-attr="aria-label:pieces.previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+        </button>
+        <button type="button" class="round" data-pieces-step="1" aria-label="Next piece" data-t-attr="aria-label:pieces.next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+        </button>
+        <p class="pieces__hint" data-t="pieces.hint">Drag to turn it</p>
+      </div>
+    </div>
+  </div>
+</section>

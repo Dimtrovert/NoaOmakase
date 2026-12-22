@@ -1,0 +1,21 @@
+/* Foto pengganti selama adegan 3D sebuah bab tidak bisa ditampilkan. */
+.chapter.is-still .chapter__view { background: #17100c center / cover no-repeat; }
+.chapter--nigiri.is-still .chapter__view { background-image: url('/img/still-nigiri.webp'); }
+.chapter--pieces.is-still .chapter__view {
+  background: var(--photo) 58% 42% / min(46vw, 80svh) auto no-repeat, var(--ground, var(--paper));
+}
+.chapter--evening.is-still .chapter__view { background: var(--photo) 52% 40% / auto 58svh no-repeat, #0d0a09; }
+.chapter--house.is-still .chapter__view { background-image: url('/img/house/facade.webp'); transition: background-image .6s; }
+.chapter--house.is-still[data-room='1'] .chapter__view { background-image: url('/img/house/lobby.webp'); }
+.chapter--house.is-still[data-room='2'] .chapter__view { background-image: url('/img/house/corridor.webp'); }
+.chapter--house.is-still[data-room='3'] .chapter__view { background-image: url('/img/house/counter.webp'); }
+.arrival.is-still .arrival__fish img { display: block; position: absolute; right: 4vw; top: 50%; width: 50vw; transform: translateY(-50%); }
+.arrival.is-still .cut { display: none; }
+.arrival.is-still .arrival__macro { display: block; position: absolute; inset: 0; opacity: var(--weight, 0); }
+.arrival.is-still .arrival__macro img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+
+@media (max-aspect-ratio: 11/10) {
+  .chapter--pieces.is-still .chapter__view { background-position: 50% 30%; background-size: 84vw auto; }
+  .chapter--evening.is-still .chapter__view { background-position: 50% 18%; background-size: auto 38svh; }
+  .arrival.is-still .arrival__fish img { right: 5vw; top: 32%; width: 90vw; }
+}

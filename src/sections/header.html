@@ -1,0 +1,44 @@
+<header class="bar" data-bar>
+  <a class="bar__logo" href="#top" aria-label="NOA Omakase, back to the top" data-t-attr="aria-label:nav.home">
+    <svg viewBox="0 0 2099 485" aria-hidden="true"><use href="#logo-row"/></svg>
+  </a>
+  <nav class="bar__links" aria-label="Main" data-t-attr="aria-label:nav.label">
+    <a href="#pieces" data-t="nav.pieces">Nigiri</a>
+    <a href="#source" data-t="nav.source">Source</a>
+    <a href="#house" data-t="nav.house">The house</a>
+    <a href="#evening" data-t="nav.evening">The evening</a>
+    <a href="#rooms" data-t="nav.rooms">Rooms</a>
+  </nav>
+  <div class="bar__side">
+    <div class="language" role="group" aria-label="Language" data-t-attr="aria-label:nav.language">
+      <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+      <button type="button" data-language="id" lang="id" aria-label="Bahasa Indonesia">ID</button>
+    </div>
+    <a class="pill pill--small" href="#reserve" data-t="nav.reserve">Reserve</a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu" data-menu-button data-t-attr="aria-label:nav.open">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav aria-label="Menu">
+    <a href="#pieces" data-t="nav.pieces">Nigiri</a>
+    <a href="#source" data-t="nav.source">Source</a>
+    <a href="#house" data-t="nav.house">The house</a>
+    <a href="#evening" data-t="nav.evening">The evening</a>
+    <a href="#rooms" data-t="nav.rooms">Rooms</a>
+    <a href="#reserve" data-t="nav.reserve">Reserve</a>
+  </nav>
+  <div class="menu__foot">
+    <p data-status></p>
+    <div class="language" role="group" aria-label="Language" data-t-attr="aria-label:nav.language">
+      <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+      <button type="button" data-language="id" lang="id" aria-label="Bahasa Indonesia">ID</button>
+    </div>
+  </div>
+</div>
+<aside class="ledge" data-ledge aria-label="Tonight at NOA" data-t-attr="aria-label:ledge.label">
+  <p class="ledge__status"><span class="ledge__dot" aria-hidden="true"></span><span data-status></span></p>
+  <p class="ledge__event" data-event-ledge hidden><a href="#reserve"></a></p>
+  <a class="ledge__address" href="https://maps.app.goo.gl/hXzYtsqn6bfEJh5Y7" target="_blank" rel="noopener">Jl. Menteng Raya No. 37, Menteng</a>
+</aside>

@@ -1,0 +1,40 @@
+<section class="rooms" data-drift-area id="rooms" aria-labelledby="rooms-title">
+  <div class="rooms__head">
+    <h2 class="display" id="rooms-title" data-t="rooms.title">Two places<br><em>to sit down.</em></h2>
+    <div class="rooms__tabs" role="tablist" aria-label="Rooms" data-rooms-tabs data-t-attr="aria-label:nav.rooms">
+      <button type="button" role="tab" id="tab-counter" aria-controls="room-counter" aria-selected="true" data-t="rooms.counter">The counter</button>
+      <button type="button" role="tab" id="tab-private" aria-controls="room-private" aria-selected="false" tabindex="-1" data-t="rooms.private">Private dining</button>
+    </div>
+  </div>
+  <div class="room" role="tabpanel" id="room-counter" aria-labelledby="tab-counter">
+    <img class="room__main" src="./img/photo/room-counter.webp" width="1440" height="1800" alt="The omakase counter under rows of floating light panels" loading="lazy" data-t-attr="alt:rooms.counter.alt">
+    <img class="room__side" data-drift="14" src="./img/photo/room-seats.webp" width="1300" height="1622" alt="A row of cream chairs along the black stone counter" loading="lazy" data-t-attr="alt:rooms.seats.alt">
+    <div class="room__copy">
+      <p data-t="rooms.counter.lead">The whole room was designed around it. You sit close to the chefs, watch each dish take shape, and are served by the hands that made it.</p>
+      <ul>
+        <li data-t="rooms.counter.a">Omakase course, menu set by the chef</li>
+        <li data-t="rooms.counter.b">Changes with the season and the day’s catch</li>
+      </ul>
+      <a class="text-link" href="#reserve" data-seating="counter" data-t="rooms.counter.link">Ask for a seat at the counter</a>
+    </div>
+  </div>
+  <div class="room" role="tabpanel" id="room-private" aria-labelledby="tab-private" hidden>
+    <img class="room__main" src="./img/photo/room-private.webp" width="1080" height="1920" alt="Private dining under a tiered paper chandelier" loading="lazy" data-t-attr="alt:rooms.private.alt">
+    <img class="room__side" data-drift="14" src="./img/photo/room-nami.webp" width="1300" height="1625" alt="A paper lantern marks the entrance of the Nami Room" loading="lazy" data-t-attr="alt:rooms.nami.alt">
+    <div class="room__copy">
+      <p data-t="rooms.private.lead">For family gatherings, business dinners and nights worth marking. Beyond the lantern of the Nami Room, the table is yours alone.</p>
+      <ul>
+        <li data-t="rooms.private.a">Shabu-shabu and seiromushi, made for sharing</li>
+        <li data-t="rooms.private.b">By advance reservation</li>
+      </ul>
+      <a class="text-link" href="#reserve" data-seating="private" data-t="rooms.private.link">Ask about private dining</a>
+    </div>
+  </div>
+  <figure class="drawer" data-drawer>
+    <div class="drawer__slot"><img src="./img/photo/chopsticks.webp" width="1300" height="1621" alt="An open wooden drawer of lacquered Japanese chopsticks" loading="lazy" data-t-attr="alt:rooms.sticks.alt"></div>
+    <figcaption>
+      <h3 class="display" data-t="rooms.sticks">Pick your <em>chopsticks.</em></h3>
+      <p data-t="rooms.sticks.line">Every pair in the drawer has its own story: the wood, the region of Japan it comes from, and the hands that made it.</p>
+    </figcaption>
+  </figure>
+</section>

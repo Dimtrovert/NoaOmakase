@@ -1,0 +1,30 @@
+{
+  "facade": {
+    "width": 1916,
+    "height": 1080,
+    "cols": 385,
+    "rows": 217,
+    "offset": 0
+  },
+  "lobby": {
+    "width": 1916,
+    "height": 1080,
+    "cols": 385,
+    "rows": 217,
+    "offset": 83545
+  },
+  "corridor": {
+    "width": 1440,
+    "height": 1797,
+    "cols": 309,
+    "rows": 385,
+    "offset": 167090
+  },
+  "counter": {
+    "width": 1916,
+    "height": 1080,
+    "cols": 385,
+    "rows": 217,
+    "offset": 286055
+  }
+}

@@ -1,0 +1,82 @@
+.source { color: var(--ink); }
+.arrival { position: relative; height: 420svh; background: var(--paper); }
+.arrival.is-live { background: none; }
+.is-calm .arrival { height: 340svh; }
+.arrival__view { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.arrival__copy {
+  position: absolute; left: var(--edge); top: 50%; width: min(33rem, 40vw); transform: translateY(-50%);
+  opacity: var(--copy, 1); translate: 0 calc((1 - var(--copy, 1)) * -3rem); will-change: opacity, translate;
+}
+.arrival__copy p { margin-top: 1.4rem; max-width: 29rem; }
+.arrival__fish { position: absolute; inset: 0; }
+.arrival__fish img, .arrival__macro { display: none; }
+
+/* penunjuk: titik di daging, garis, lalu nama potongannya */
+.cut { --reach: clamp(5rem, 15svh, 9rem); position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: min(1, var(--line, 0) * 3); white-space: nowrap; }
+.cut::before { content: ''; position: absolute; left: -.3rem; top: -.3rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 0 1px var(--ink); }
+.cut::after { content: ''; position: absolute; left: -.5px; bottom: .3rem; width: 1px; height: var(--reach); background: currentColor; transform: scaleY(var(--line, 0)); transform-origin: bottom; }
+.cut b, .cut small, .cut { font: 400 1.625rem/1.2 var(--serif); }
+.cut b { position: absolute; bottom: calc(var(--reach) + 3.95rem); left: -.05em; font: 400 1.0625rem/1 var(--mincho); opacity: .75; }
+.cut span { position: absolute; bottom: calc(var(--reach) + 1.8rem); left: 0; }
+.cut small { position: absolute; left: 0; bottom: calc(var(--reach) + .6rem); font: 400 1rem/1.3 var(--sans); }
+.cut--chutoro { --reach: clamp(3.5rem, 10.5svh, 6.25rem); }
+.cut--chutoro::after { bottom: auto; top: .3rem; transform-origin: top; }
+.cut--chutoro b { bottom: auto; top: calc(var(--reach) + .75rem); }
+.cut--chutoro span { bottom: auto; top: calc(var(--reach) + 1.9rem); }
+.cut--chutoro small { bottom: auto; top: calc(var(--reach) + 4rem); left: 0; }
+.cut--akami { --reach: clamp(9rem, 27svh, 17rem); }
+
+.arrival__tag {
+  position: absolute; right: calc(var(--edge) + 1vw); bottom: calc(var(--ledge) + 7svh); width: clamp(11rem, 18vw, 19rem); rotate: 4deg; padding: .5rem; background: #fffdf6;
+  box-shadow: 0 1.8rem 3rem -1.2rem rgb(40 22 8 / .5); opacity: var(--copy, 1); translate: 0 calc((1 - var(--copy, 1)) * 5rem); will-change: opacity, translate;
+}
+.arrival__weight {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; color: var(--ivory); text-align: center; opacity: var(--weight, 0);
+}
+.arrival__weight span { font: 300 clamp(6.5rem, 25vw, 27rem)/.86 var(--serif); letter-spacing: -.05em; font-variant-numeric: lining-nums tabular-nums; }
+.arrival__weight small { margin-top: 1rem; font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.3 var(--serif); font-style: italic; }
+
+.uni { position: relative; padding: clamp(6rem, 17svh, 11rem) 0 clamp(6rem, 18svh, 12rem); background: var(--paper); overflow: clip; }
+.uni__copy { display: grid; grid-template-columns: 1fr minmax(18rem, 30rem); gap: 1.5rem 4rem; align-items: end; padding-inline: var(--edge); }
+.uni__boxes { display: flex; gap: clamp(1.25rem, 2.4vw, 2.5rem); width: 100%; margin-top: clamp(3rem, 9svh, 5.5rem); padding-inline: var(--edge); }
+.box { position: relative; flex: 0 0 clamp(17rem, 25vw, 26rem); aspect-ratio: 4 / 5; transform-style: preserve-3d; }
+.box:nth-child(even) { margin-top: clamp(2rem, 8svh, 5rem); margin-bottom: calc(clamp(2rem, 8svh, 5rem) * -1); }
+.box img, .box video { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 2.5rem 4rem -2.2rem rgb(60 30 5 / .65); }
+.box--film { flex-basis: clamp(20rem, 32vw, 34rem); aspect-ratio: auto; }
+
+/* tombol jeda untuk semua video */
+.film__toggle { position: absolute; right: 1rem; bottom: 1rem; color: var(--ivory); background: rgb(11 7 6 / .5); }
+.film__toggle .icon-play { fill: currentColor; stroke: none; opacity: 0; }
+.film__toggle[aria-pressed='true'] .icon-play { opacity: 1; }
+.film__toggle[aria-pressed='true'] .icon-pause { opacity: 0; }
+
+@media (max-aspect-ratio: 11/10) {
+  .arrival { height: 380svh; }
+  .arrival__copy { top: auto; bottom: clamp(1.5rem, 5svh, 3rem); right: var(--edge); width: auto; transform: none; }
+  .arrival__copy p { margin-top: .9rem; font-size: 1.0625rem; }
+  .arrival__tag { right: var(--edge); bottom: auto; top: calc(var(--bar) + .5rem); width: 8.5rem; padding: .35rem; }
+  .cut { --reach: clamp(4rem, 13svh, 7rem); font-size: 1.375rem; }
+  .cut--otoro { --reach: clamp(3rem, 8.5svh, 4.75rem); }
+  .cut--akami { --reach: clamp(6.5rem, 21svh, 11rem); }
+  .cut--akami b, .cut--akami span { left: auto; right: 0; }
+  .cut--akami small { left: auto; right: 0; }
+  .uni__copy { grid-template-columns: 1fr; }
+  .uni__boxes { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; padding-bottom: 3.5rem; }
+  .uni__boxes::-webkit-scrollbar { display: none; }
+  .box, .box--film { flex-basis: 70vw; aspect-ratio: 4 / 5; scroll-snap-align: start; }
+  .box:nth-child(even) { margin-block: 0; }
+}
+.is-calm .uni__boxes { overflow-x: auto; padding-bottom: 6rem; }
+
+@media (max-height: 34rem) and (min-aspect-ratio: 11/10) {
+  .cut--chutoro { --reach: 3.1rem; }
+  .cut--chutoro b { display: none; }
+  .cut--chutoro span { top: calc(var(--reach) + .5rem); }
+  .cut--chutoro small { top: calc(var(--reach) + 2.4rem); }
+  .cut--akami { --reach: 7.5rem; }
+}
+
+/* Laptop pendek: label terbawah mendekat ke tunanya supaya tidak menyentuh bilah bawah. */
+@media (max-height: 50rem) and (min-aspect-ratio: 11/10) {
+  .cut--chutoro { --reach: 4rem; }
+}

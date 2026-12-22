@@ -1,0 +1,100 @@
+{
+  "akami": {
+    "width": 1400,
+    "height": 534,
+    "cols": 129,
+    "rows": 50,
+    "offset": 0
+  },
+  "kinmedai": {
+    "width": 1300,
+    "height": 525,
+    "cols": 129,
+    "rows": 53,
+    "offset": 6450
+  },
+  "hotate": {
+    "width": 1300,
+    "height": 620,
+    "cols": 129,
+    "rows": 62,
+    "offset": 13287
+  },
+  "uni": {
+    "width": 1158,
+    "height": 884,
+    "cols": 129,
+    "rows": 99,
+    "offset": 21285
+  },
+  "kasugodai": {
+    "width": 1322,
+    "height": 650,
+    "cols": 129,
+    "rows": 64,
+    "offset": 34056
+  },
+  "iwashi": {
+    "width": 897,
+    "height": 742,
+    "cols": 129,
+    "rows": 107,
+    "offset": 42312
+  },
+  "appetizer": {
+    "width": 1109,
+    "height": 1300,
+    "cols": 110,
+    "rows": 129,
+    "offset": 56115
+  },
+  "abalone": {
+    "width": 1100,
+    "height": 945,
+    "cols": 129,
+    "rows": 111,
+    "offset": 70305
+  },
+  "chawanmushi": {
+    "width": 1200,
+    "height": 1183,
+    "cols": 129,
+    "rows": 127,
+    "offset": 84624
+  },
+  "fish": {
+    "width": 1200,
+    "height": 841,
+    "cols": 129,
+    "rows": 91,
+    "offset": 101007
+  },
+  "somen": {
+    "width": 1200,
+    "height": 981,
+    "cols": 129,
+    "rows": 106,
+    "offset": 112746
+  },
+  "matcha": {
+    "width": 1200,
+    "height": 646,
+    "cols": 129,
+    "rows": 70,
+    "offset": 126420
+  },
+  "montblanc": {
+    "width": 934,
+    "height": 1100,
+    "cols": 110,
+    "rows": 129,
+    "offset": 135450
+  },
+  "tuna": {
+    "width": 836,
+    "height": 466,
+    "cols": 129,
+    "rows": 72,
+    "offset": 149640
+  }
+}
