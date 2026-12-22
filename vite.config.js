@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import { fillFacts } from './src/lib/facts-text.js';
 
 /** Isi setelah punya domain, mis. 'https://noaomakase.com', supaya gambar pratinjau tautan muncul di WhatsApp dan Instagram. */
-const SITE_URL = 'https://dimtrovert.github.io/NoaOmakase';
+const SITE_URL = 'https://noaomakase.com';
 const INCLUDE = /<!--\s*include:\s*([\w./-]+)\s*-->/g;
 
 /** Menyusun index.html dari potongan `<!-- include: src/sections/hero.html -->`. */
