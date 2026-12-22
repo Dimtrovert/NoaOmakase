@@ -1,4 +1,4 @@
-import { DataTexture, Group, LinearFilter, Mesh, RedFormat, ShaderMaterial } from 'three';
+import { DataTexture, Group, LinearFilter, Mesh, MirroredRepeatWrapping, RedFormat, ShaderMaterial } from 'three';
 import { inTurn } from '../../lib/idle.js';
 import { smoothstep } from '../../lib/math.js';
 import { PHOTO_HELPERS, PHOTO_VERTEX, createPhotoGeometry, measurePhoto } from '../shared/photo-depth.js';
@@ -34,8 +34,9 @@ function createMask({ cols, rows }, mask) {
  * Rumah dilihat dari halaman, dalam dua lapisan: dinding utuh di belakang, pepohonan di depannya.
  * Saat kamera maju ke pintu, daunnya melintas dan dinding di baliknya terlihat, bukan tertarik.
  */
-export async function createFacade({ entry, depths, url, renderer, order, ...lens }) {
-  const plate = await loadPhoto(url.replace('.webp', '-plate.webp'), renderer); // dinding tanpa pepohonan
+export async function createFacade({ entry, depths, url, renderer, order, fov, near, far, shadow }) {
+  const lens = { fov, near, far, shadow };
+  const plate = await loadPhoto(url.replace('.webp', '-plate.webp'), renderer, { wrapping: MirroredRepeatWrapping }); // dinding tanpa pepohonan
   const { wall, leaves, mask } = await inTurn(() => splitFoliage(entry, depths));
   const layers = { uPlate: { value: plate }, uMask: { value: createMask(entry, mask) }, uParted: { value: 0 } };
   const wallDepths = Uint16Array.from({ length: entry.rows * WALL_COLS }, (_, i) => wall[Math.floor(i / WALL_COLS)]);

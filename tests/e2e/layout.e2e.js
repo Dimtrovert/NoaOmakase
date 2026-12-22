@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { PHONE, PHONE_SIDEWAYS, scrollInto, useVisits } from './visit.js';
+import { DESKTOP, PHONE, PHONE_SIDEWAYS, pixelShare, scrollInto, useVisits } from './visit.js';
 
 const visit = useVisits();
 
@@ -85,6 +85,18 @@ test('di laptop pendek tombol nigiri dan label tuna tidak menyentuh bilah bawah'
   const ledge = await page.$eval('[data-ledge]', (node) => node.getBoundingClientRect().top);
   expect(await bottomAt('[data-chapter="pieces"]', 0, '.pieces__controls')).toBeLessThan(ledge);
   expect(await bottomAt('[data-chapter="source"]', 1.65, '.cut--chutoro')).toBeLessThan(ledge);
+  await close();
+});
+
+test.each([['monitor besar', { width: 2560, height: 1440 }], ['laptop', DESKTOP], ['tablet tegak', { width: 820, height: 1180 }], ['ponsel', PHONE]])('%s: nama potongan tuna berada di luar ikannya', async (_, viewport) => {
+  const { page, close } = await visit({ viewport, locale: 'id-ID', reducedMotion: 'no-preference' });
+  await scrollInto(page, '#source', 1.6);
+  await page.waitForSelector('[data-chapter="source"].is-live');
+  await page.waitForTimeout(1300);
+  const labels = await page.$$eval('.cut > *', (parts) => parts.map((part) => part.getBoundingClientRect().toJSON()));
+  await page.$$eval('.cut', (cuts) => cuts.forEach((cut) => { cut.style.visibility = 'hidden'; }));
+  const isFish = (r, g, b) => r - g > 45 || Math.max(r, g, b) < 110;
+  for (const clip of labels) expect(await pixelShare(page, clip, isFish)).toBeLessThan(0.02);
   await close();
 });
 

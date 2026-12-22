@@ -1,12 +1,16 @@
 import { Vector2 } from 'three';
+import { WIDE_FROM } from '../../lib/layout.js';
 import { NOISE } from '../shared/noise.js';
 import { createScreenQuad } from '../shared/screen-quad.js';
+import { createShapeSwitch } from '../shared/shape-switch.js';
 
-/** Foto serat daging tuna yang memenuhi layar, terbuka seperti tinta yang merembes. */
-export function createMacro(map) {
-  const { width, height } = map.image;
+/**
+ * Foto serat daging tuna yang memenuhi layar, terbuka seperti tinta yang merembes.
+ * `loadMap(bentuk)` memuat fotonya: 'wide' untuk layar lebar, 'tall' untuk ponsel (lihat shape-switch.js).
+ */
+export async function createMacro(loadMap, aspect) {
   const uniforms = {
-    uMap: { value: map }, uReveal: { value: 0 }, uZoom: { value: 1 }, uAspect: { value: 1 }, uPhoto: { value: width / height },
+    uMap: { value: null }, uReveal: { value: 0 }, uZoom: { value: 1 }, uAspect: { value: 1 }, uPhoto: { value: 1 },
     uCenter: { value: new Vector2(0.5, 0.5) }, uDrift: { value: new Vector2() },
   };
   const mesh = createScreenQuad({
@@ -30,5 +34,14 @@ export function createMacro(map) {
         #include <colorspace_fragment>
       }`,
   });
-  return { mesh, uniforms };
+  const fit = createShapeSwitch({
+    wideFrom: WIDE_FROM,
+    load: loadMap,
+    show(map) {
+      uniforms.uMap.value = map;
+      uniforms.uPhoto.value = map.image.width / map.image.height;
+    },
+  });
+  await fit(aspect);
+  return { mesh, uniforms, fit };
 }

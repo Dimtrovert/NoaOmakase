@@ -23,7 +23,7 @@ const fragmentShader = /* glsl */ `
   void main(){
     vec3 c = texture2D(uMap, vUv).rgb * edgeShade(.35) * insidePhoto() * uGain;
     float across = vClip.x / vClip.w * .5 + .5;
-    float alpha = melt(uFade) * smoothstep(uBlend.x, uBlend.y, across);
+    float alpha = melt(uFade, vNear, vUv) * smoothstep(uBlend.x, uBlend.y, across);
     if (alpha < .004) discard;
     gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - .5) / 255., alpha);
     #include <colorspace_fragment>

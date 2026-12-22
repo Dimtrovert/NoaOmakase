@@ -33,7 +33,7 @@ export function createScroll({ reducedMotion }) {
     const target = document.getElementById(link.hash.slice(1));
     if (!target) return;
     event.preventDefault();
-    window.dispatchEvent(new CustomEvent('noa:navigate'));
+    window.dispatchEvent(new CustomEvent('noa:navigate', { detail: { target } }));
     goTo(target);
     history.replaceState(null, '', link.hash);
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');

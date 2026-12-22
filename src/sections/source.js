@@ -39,10 +39,11 @@ export function setupArrival({ i18n }) {
     writeWeight();
   }
 
-  /** Label potongan menempel pada titiknya di permukaan ikan 3D. */
-  const placeLabels = (points) => cuts.forEach((cut, i) => {
-    cut.style.translate = `${points[i].x.toFixed(1)}px ${points[i].y.toFixed(1)}px`;
-  });
+  /** Label potongan menempel pada titiknya di ikan 3D; `fishHeight` (piksel) menentukan panjang garis sampai ke luar ikan. */
+  const placeLabels = (points, fishHeight) => {
+    arrival.style.setProperty('--fish', `${Math.round(fishHeight)}px`);
+    cuts.forEach((cut, i) => { cut.style.translate = `${points[i].x.toFixed(1)}px ${points[i].y.toFixed(1)}px`; });
+  };
   return { section: arrival, onProgress: update, placeLabels };
 }
 

@@ -1,25 +1,55 @@
-/* Foto pengganti selama adegan 3D sebuah bab tidak bisa ditampilkan. */
-.chapter.is-still .chapter__view { background: #17100c center / cover no-repeat; }
-.chapter--nigiri.is-still .chapter__view { background-image: url('/img/still-nigiri.webp'); }
-.chapter--pieces.is-still .chapter__view {
-  background: var(--photo) 58% 42% / min(46vw, 80svh) auto no-repeat, var(--ground, var(--paper));
+/* Foto pengganti, di atas kanvas dan di bawah teks. Selama adegan 3D sebuah bab diunduh, versi buramnya langsung terlihat
+   karena ikut di CSS, lalu disusul fotonya (.is-still). Begitu adegannya siap (.is-live), foto itu memudar. */
+.chapter__still {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: var(--blur, none) center / cover no-repeat #17100c; transition: opacity .7s, visibility .7s;
 }
-.chapter--evening.is-still .chapter__view { background: var(--photo) 52% 40% / auto 58svh no-repeat, #0d0a09; }
-/* foto pembuka juga tampil selagi adegan 3D malam dimuat, supaya layar tidak sempat kosong */
-.chapter--evening.is-opening:not(.is-live) .chapter__view { background: linear-gradient(90deg, #0d0a09 38%, transparent 46%), url('/img/photo/opening.webp') 100% 56% / 62% auto no-repeat, #0d0a09; }
-.chapter--house.is-still .chapter__view { background-image: url('/img/house/facade.webp'); transition: background-image .6s; }
-.chapter--house.is-still[data-room='1'] .chapter__view { background-image: url('/img/house/lobby.webp'); }
-.chapter--house.is-still[data-room='2'] .chapter__view { background-image: url('/img/house/corridor.webp'); }
-.chapter--house.is-still[data-room='3'] .chapter__view { background-image: url('/img/house/counter.webp'); }
-.arrival.is-still .arrival__fish img { display: block; position: absolute; right: 4vw; top: 50%; width: 50vw; transform: translateY(-50%); }
-.arrival.is-still .cut { display: none; }
-.arrival.is-still .arrival__macro { display: block; position: absolute; inset: 0; opacity: var(--weight, 0); }
-.arrival.is-still .arrival__macro img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+.is-still .chapter__still { background-image: var(--shot), var(--blur, none); }
+.is-live .chapter__still { opacity: 0; visibility: hidden; }
+
+.chapter--nigiri { --shot: url('/img/still-nigiri.webp'); --blur: var(--blur-nigiri); }
+
+.chapter--house { --shot: url('/img/house/facade.webp'); --blur: var(--blur-facade); }
+.chapter--house[data-room='1'] { --shot: url('/img/house/lobby.webp'); --blur: var(--blur-lobby); }
+.chapter--house[data-room='2'] { --shot: url('/img/house/corridor.webp'); --blur: var(--blur-corridor); }
+.chapter--house[data-room='3'] { --shot: url('/img/house/counter.webp'); --blur: var(--blur-counter); }
+/* sebesar foto di adegan 3D-nya (MARGIN di house/chapter.js), supaya pergantiannya tidak melompat */
+.chapter--house .chapter__still {
+  inset: -3.2svh -3.2%; padding-bottom: calc(100lvh - 100svh); background-origin: content-box;
+  transition: opacity .7s, visibility .7s, background-image .6s;
+}
+
+.chapter--pieces .chapter__still { background: none; }
+.chapter--pieces.is-still .chapter__still { background: var(--photo) 58% 42% / min(46vw, 80svh) auto no-repeat, var(--ground, var(--paper)); }
+
+.chapter--evening .chapter__still { background: #0d0a09; }
+.chapter--evening.is-still .chapter__still { background: var(--photo) 52% 40% / auto 58svh no-repeat, #0d0a09; }
+.chapter--evening.is-opening .chapter__still { background: linear-gradient(90deg, #0d0a09 38%, transparent 46%), var(--blur-opening) 100% 56% / 62% auto no-repeat, #0d0a09; }
+.chapter--evening.is-opening.is-still .chapter__still {
+  background: linear-gradient(90deg, #0d0a09 38%, transparent 46%), url('/img/photo/opening.webp') 100% 56% / 62% auto no-repeat, var(--blur-opening) 100% 56% / 62% auto no-repeat, #0d0a09;
+}
+
+.arrival__fish img, .arrival__macro { opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s; }
+.arrival__fish img { position: absolute; right: 4vw; top: 50%; width: 50vw; transform: translateY(-50%); }
+.arrival__macro { position: absolute; inset: 0; }
+.arrival__macro img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+.arrival.is-still .arrival__fish img { opacity: 1; visibility: visible; }
+.arrival.is-still .arrival__macro { opacity: var(--weight, 0); visibility: visible; }
+.arrival:not(.is-live) .cut { display: none; } /* letaknya ditentukan ikan 3D-nya */
+
+/* sama dengan WIDE_FROM di house/shaped-room.js */
+@media (max-aspect-ratio: 7/5) {
+  .chapter--house[data-room='1'] { --shot: url('/img/house/lobby-tall.webp'); --blur: var(--blur-lobby-tall); }
+  .chapter--house[data-room='3'] { --shot: url('/img/house/counter-tall.webp'); --blur: var(--blur-counter-tall); }
+}
 
 @media (max-aspect-ratio: 11/10) {
-  .chapter--pieces.is-still .chapter__view { background-position: 50% 30%; background-size: 84vw auto; }
-  .chapter--evening.is-still .chapter__view { background-position: 50% 18%; background-size: auto 38svh; }
-  .chapter--evening.is-opening:not(.is-live) .chapter__view { background: url('/img/photo/opening-sm.webp') 20% 30% / cover no-repeat; }
-  .chapter--house.is-still[data-room='3'] .chapter__view { background-image: url('/img/house/counter-tall.webp'); }
-  .arrival.is-still .arrival__fish img { right: 5vw; top: 32%; width: 90vw; }
+  .chapter--house[data-room='1'] { --shot: url('/img/house/lobby-tall-md.webp'); }
+  .chapter--house[data-room='2'] { --shot: url('/img/house/corridor-md.webp'); }
+  .chapter--house[data-room='3'] { --shot: url('/img/house/counter-tall-md.webp'); }
+  .chapter--pieces.is-still .chapter__still { background-position: 50% 30%; background-size: 84vw auto; }
+  .chapter--evening.is-still .chapter__still { background-position: 50% 18%; background-size: auto 38svh; }
+  .chapter--evening.is-opening .chapter__still { background: var(--blur-opening) 20% 30% / cover no-repeat #0d0a09; }
+  .chapter--evening.is-opening.is-still .chapter__still { background: url('/img/photo/opening-sm.webp') 20% 30% / cover no-repeat, var(--blur-opening) 20% 30% / cover no-repeat #0d0a09; }
+  .arrival__fish img { right: 5vw; top: 32%; width: 90vw; }
 }

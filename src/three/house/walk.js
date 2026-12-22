@@ -9,6 +9,8 @@ export const STOPS = [
 ];
 export const WALK_END = 7.4;
 
+const ENTRANCE = 0.22; // meter; kamera masuk sejauh ini ke ruang konter, lalu mundur memperlihatkan seluruhnya
+
 const START = {
   // letak kamera di ruangan yang sedang dilalui, dalam satuan ruangan itu
   room: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, zoom: 1,
@@ -18,7 +20,7 @@ const START = {
 
 /**
  * Jalan masuk: taman → pintu → lobi → lorong → konter.
- * `anchors` berisi titik 3D penting yang dihitung dari foto (pintu, bukaan lorong, ujung lorong).
+ * `anchors` berisi titik 3D penting yang dihitung dari foto (pintu, bukaan lorong, ujung lorong) dan arah tolehan di lobi.
  */
 export function createWalk({ anchors, calm }) {
   const state = { ...START };
@@ -29,7 +31,7 @@ export function createWalk({ anchors, calm }) {
   return { state, seek: (progress) => { line.time(progress * WALK_END, true); } };
 }
 
-function walkThrough(line, state, { lobby, corridor, counter }) {
+function walkThrough(line, state, { lobby, corridor, counter, turn }) {
   // halaman depan menuju pintu
   line.to(state, { z: lobby.z * 0.16, y: lobby.y * 0.3, duration: 1.05, ease: 'sine.in' }, 0)
     .to(state, { x: lobby.x, y: lobby.y, z: lobby.z, duration: 1.15, ease: 'power2.inOut' }, 1.05)
@@ -38,12 +40,12 @@ function walkThrough(line, state, { lobby, corridor, counter }) {
     .to(state, { room: 1, duration: 0.7 }, 1.45);
   // lobi: menyamping melewati patung
   line.to(state, { x: corridor.x, y: corridor.y, z: corridor.z, duration: 1.6, ease: 'sine.inOut' }, 2.2)
-    .fromTo(state, { yaw: 0 }, { yaw: 4, duration: 0.7, immediateRender: false }, 2.2)
+    .fromTo(state, { yaw: 0 }, { yaw: turn, duration: 0.7, immediateRender: false }, 2.2)
     .to(state, { yaw: 0, duration: 0.7 }, 2.9)
     .to(state, { room: 2, duration: 0.85 }, 2.6)
     .to(state, { fadeLobby: 1.25, duration: 0.8, ease: 'sine.inOut' }, 3.0);
   // lorong: terus berjalan ke ujung yang gelap
-  line.to(state, { x: counter.x, y: counter.y, z: counter.z - 0.42, duration: 2.0, ease: 'sine.inOut' }, 3.95)
+  line.to(state, { x: counter.x, y: counter.y, z: counter.z - ENTRANCE, duration: 2.0, ease: 'sine.inOut' }, 3.95)
     .fromTo(state, { pitch: 0 }, { pitch: -4.5, duration: 0.5, immediateRender: false }, 3.5)
     .to(state, { pitch: 0, duration: 1.1 }, 4.5)
     .to(state, { dim: 0.5, duration: 0.8, ease: 'sine.in' }, 4.6)
@@ -51,7 +53,7 @@ function walkThrough(line, state, { lobby, corridor, counter }) {
     .to(state, { room: 3, duration: 0.6 }, 5.0);
   // konter: lampunya sudah separuh menyala saat lorong melebur, jadi layar tidak pernah gelap total
   line.to(state, { power: 1, duration: 1.3, ease: 'sine.inOut' }, 4.45)
-    .fromTo(state, { z: counter.z - 0.42 }, { z: counter.z, duration: 1.45, ease: 'sine.out', immediateRender: false }, 5.95);
+    .fromTo(state, { z: counter.z - ENTRANCE }, { z: counter.z, duration: 1.45, ease: 'sine.out', immediateRender: false }, 5.95);
 }
 
 /** Tanpa gerak kamera: empat foto diam yang berganti dengan lembut. */

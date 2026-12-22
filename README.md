@@ -38,7 +38,8 @@ Yang perlu perhatian:
 
 - **Acara.** Pengumuman Natal hilang sendiri setelah 25 Desember 2026 pukul 23.00 WIB. Acara berikutnya cukup ditambahkan ke `EVENTS` di `facts.js`, lengkap dengan tanggal, teks dua bahasa, dan foto.
 - **Hari libur.** Ubah `OPENING.days` di `facts.js`, lalu sesuaikan juga tulisan "Tuesday to Sunday" dan "Closed on Mondays" di `nigiri.html`, `reserve.html`, `index.html`, `id.js`, dan `messages.js`.
-- **Foto hidangan baru.** Hidangan 3D butuh foto tanpa latar dan data kedalaman, jadi menambah hidangan yang belum punya foto perlu bantuan pengembang. Begitu juga foto rumah dan foto kartu menu di awal "Satu malam": pasangannya ada di `public/data/`, dan `facade-plate.webp` adalah dinding rumah tanpa pepohonan yang terlihat saat kamera melewati taman.
+- **Foto hidangan baru.** Hidangan 3D butuh foto tanpa latar dan data kedalaman, jadi menambah hidangan yang belum punya foto perlu bantuan pengembang. Begitu juga foto rumah dan foto kartu menu di awal "Satu malam": pasangannya ada di `public/data/`, tiap ruangan punya peta kedalaman `*-near.webp`, dan `facade-plate.webp` adalah dinding rumah tanpa pepohonan yang terlihat saat kamera melewati taman. Lobi dan konter punya dua foto: yang melebar untuk layar lebar, yang tegak (`*-tall.webp`) untuk ponsel dan jendela yang hampir persegi.
+- **Setelah mengganti foto rumah, nigiri, atau kartu menu**, jalankan `npm run photos:blur`. Versi buramnya tampil lebih dulu selama foto diunduh.
 - **Layanan luar** seperti Google Analytics. Situs ini hanya mengizinkan berkasnya sendiri. Tambahkan alamat layanannya ke `CONTENT_POLICY` di `vite.config.js`.
 
 ## Perintah
@@ -51,6 +52,7 @@ Yang perlu perhatian:
 | `npm test` | Tes logika: jam buka, formulir, terjemahan, alur adegan |
 | `npm run test:e2e` | Tes di Google Chrome: halaman, bahasa, reservasi, susunan di 14 ukuran layar, tanpa 3D, jaringan lambat |
 | `npm run font:jp` | Menyusun ulang font Jepang setelah menambah huruf baru |
+| `npm run photos:blur` | Menyusun ulang versi buram foto pengganti (`src/styles/blur.css`), butuh Google Chrome |
 
 ## Susunan kode
 
@@ -66,8 +68,11 @@ src/
     scene-loader.js  memuat tiap bab saat hampir terlihat, dan memuat ulang bila GPU terputus
     travel.js      menentukan bab mana yang perlu dimuat dari arah dan kecepatan gulir
     overscan.js    melanjutkan gambar sampai ke bawah bilah browser di ponsel
-    shared/photo-depth.js  foto biasa yang diberi kedalaman, dipakai rumah dan awal "Satu malam"
-tools/             pembuat data nasi dan font Jepang, tidak ikut diunggah
+    shared/photo-depth.js     foto biasa yang diberi kedalaman, dipakai rumah dan awal "Satu malam"
+    shared/photo-surface.js   mencari tepi benda per piksel, supaya tepinya setajam fotonya
+    shared/shape-switch.js    memilih foto melebar atau tegak menurut bentuk layar
+    shared/texture-upload.js  mengirim foto besar ke GPU sedikit demi sedikit supaya gulir tidak tersendat
+tools/             pembuat data nasi, font Jepang, dan foto buram, tidak ikut diunggah
 ```
 
 Adegan 3D dibangun dengan three.js. Nigiri pembuka sepenuhnya geometri 3D: setiap butir nasi dihitung satu per satu agar tidak saling menembus. Hidangan lain dan ruangan memakai foto asli NOA yang diberi kedalaman.
@@ -79,3 +84,5 @@ Pengunjung dengan setelan "kurangi gerakan" mendapat versi tenang, dan perangkat
 ## Sumber isi
 
 Fakta diambil dari Linktree dan unggahan resmi @noaomakase, dibaca Desember 2026. Foto dan video berasal dari folder `RAW DATA PHOTO VIDEO`. Sebagian foto diperbesar atau dipisahkan dari latarnya dengan model AI lokal (Swin2SR, BiRefNet, Depth Anything V2 Small); isi hidangannya tidak diubah.
+
+Empat gambar belum punya foto asli beresolusi tinggi: tampak depan, lobi, dan konter versi melebar, serta serat daging tuna. Keempatnya disusun dari banyak frame video 1916×1080 yang digabung lalu dipertajam, jadi detail terkecilnya sebagian hasil rekonstruksi (serat halus daging tuna ditambahkan mengikuti arah seratnya). Bila foto aslinya tersedia (sisi panjang minimal 3000 piksel), ganti gambar-gambar ini lebih dulu.

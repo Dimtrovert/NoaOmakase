@@ -13,6 +13,9 @@ export function surfacePoint({ cols, rows, width, height, depths }, [u, down]) {
   return new Vector3(u - 0.5, (0.5 - down) * (height / width), (depth - 0.5) * RELIEF_DEPTH);
 }
 
+/** Tinggi foto tuna sebagai bagian dari tinggi layar. */
+export const fishShare = (scale, { width, height }) => (scale * height) / width / VIEW_HEIGHT;
+
 /** 0 = potongan masih di samping teks, 1 = sudah di tengah layar. */
 export const settleOf = (beat) => smoothstep(0.55, 1.45, beat);
 
@@ -23,10 +26,10 @@ export function placeTuna({ group, surface, shadow, uniforms, shadowUniforms }, 
   const settle = settleOf(beat);
   const zoom = smoothstep(2.35, 3.25, beat) ** 1.6;
   const small = wide ? Math.min(span * 0.52, VIEW_HEIGHT * 1.05) : span * 0.9;
-  const large = wide ? Math.min(span * 0.66, VIEW_HEIGHT * 1.22) : span * 0.88;
+  const large = wide ? Math.min(span * 0.62, VIEW_HEIGHT * 1.14) : span * 0.88;
   const scale = lerp(small, large, settle) * (1 + zoom * 5.5);
   const x = lerp(wide ? span * 0.2 : 0, 0, settle);
-  const y = lerp(wide ? -VIEW_HEIGHT * 0.03 : VIEW_HEIGHT * 0.16, wide ? -VIEW_HEIGHT * 0.02 : 0, settle);
+  const y = lerp(wide ? -VIEW_HEIGHT * 0.03 : VIEW_HEIGHT * 0.16, wide ? VIEW_HEIGHT * 0.012 : 0, settle);
   group.scale.setScalar(scale);
   // saat mendekat, titik incar ditarik ke tengah layar
   group.position.set(x - zoomTo.x * scale * zoom, y - zoomTo.y * scale * zoom + Math.sin(time * 0.7) * 0.03 * calm, 0);

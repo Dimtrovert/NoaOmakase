@@ -3,35 +3,36 @@
     "width": 1916,
     "height": 1080,
     "cols": 385,
-    "rows": 217,
-    "offset": 0
+    "rows": 217
   },
   "lobby": {
     "width": 1916,
     "height": 1080,
     "cols": 385,
-    "rows": 217,
-    "offset": 83545
+    "rows": 217
+  },
+  "lobby-tall": {
+    "width": 1440,
+    "height": 1800,
+    "cols": 241,
+    "rows": 301
   },
   "corridor": {
     "width": 1440,
     "height": 1797,
-    "cols": 309,
-    "rows": 385,
-    "offset": 167090
+    "cols": 241,
+    "rows": 301
   },
   "counter": {
     "width": 1916,
     "height": 1080,
     "cols": 385,
-    "rows": 217,
-    "offset": 286055
+    "rows": 217
   },
   "counter-tall": {
-    "width": 1200,
-    "height": 1500,
+    "width": 1440,
+    "height": 1800,
     "cols": 241,
-    "rows": 301,
-    "offset": 0
+    "rows": 301
   }
 }

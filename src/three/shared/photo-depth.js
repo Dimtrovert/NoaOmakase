@@ -1,8 +1,8 @@
 import { BufferAttribute, BufferGeometry, MathUtils, Vector3 } from 'three';
 
-const NEAREST = 65535; // nilai kedalaman untuk titik terdekat
-const SKIRT = 0.4; // lembaran foto diteruskan ke luar sejauh ini; di sana gambarnya memudar (lihat `beyond`)
-const clampIndex = (value, count) => Math.min(count - 1, Math.max(0, value));
+export const NEAREST = 65535; // nilai kedalaman untuk titik terdekat
+const SKIRT = 0.4; // lembaran foto diteruskan ke luar sejauh ini; di sana gambarnya dicerminkan lalu memudar (lihat `beyond`)
+export const clampIndex = (value, count) => Math.min(count - 1, Math.max(0, value));
 
 /**
  * Ukuran ruang di dalam sebuah foto, dilihat dari titik pemotretannya.
@@ -53,7 +53,7 @@ export function createPhotoGeometry({ cols, rows }, { tall, wide, nearness, dist
       const i = row * across + column;
       const z = distance(nearness(x, y));
       position.set([(outU * 2 - 1) * wide * z, (outV * 2 - 1) * tall * z, -z], i * 3);
-      uv.set([u, v], i * 2);
+      uv.set([outU, outV], i * 2);
       near[i] = nearness(x, y);
       beyond[i] = outU === u && outV === v ? 0 : 1;
       if (column === across - 1 || row === down - 1) continue;
@@ -80,7 +80,13 @@ export async function loadDepths(url) {
 export const PHOTO_VERTEX = /* glsl */ `
   attribute float near, beyond;
   varying vec2 vUv; varying vec3 vLocal; varying float vNear, vBeyond; varying vec4 vClip;
+  #ifdef SURFACE
+    attribute float ground; varying float vGround; // lihat photo-surface.js
+  #endif
   void main(){
+    #ifdef SURFACE
+      vGround = ground;
+    #endif
     vUv = uv; vLocal = position; vNear = near; vBeyond = beyond;
     vClip = projectionMatrix * modelViewMatrix * vec4(position, 1.);
     gl_Position = vClip;
@@ -94,7 +100,7 @@ export const PHOTO_HELPERS = /* glsl */ `
     vec3 n = normalize(cross(dFdx(vLocal), dFdy(vLocal)));
     return 1. - strength * (1. - smoothstep(.01, .08, abs(dot(n, normalize(vLocal)))));
   }
-  // di luar tepi foto hanya ada piksel terakhir yang tertarik, jadi gambarnya memudar ke gelap
+  // di luar tepi foto hanya ada cerminannya, jadi gambarnya memudar ke gelap
   float insidePhoto(){ return 1. - smoothstep(0., .3, vBeyond); }
   // bagian terjauh melebur lebih dulu, yang dekat paling akhir
-  float melt(float fade){ return smoothstep(fade - .16, fade + .16, vNear + (hash(floor(vUv * 900.)) - .5) * .05); }`;
+  float melt(float fade, float near, vec2 uv){ return smoothstep(fade - .16, fade + .16, near + (hash(floor(uv * 900.)) - .5) * .05); }`;

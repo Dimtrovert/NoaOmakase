@@ -1,5 +1,6 @@
 import { ACESFilmicToneMapping, WebGLRenderer } from 'three';
 import { damp } from '../lib/math.js';
+import { showPhoto } from '../lib/picture.js';
 import { createOverscan } from './overscan.js';
 import { createResolution } from './resolution.js';
 import { createSceneLoader } from './scene-loader.js';
@@ -7,6 +8,7 @@ import { createTravel, isWanted } from './travel.js';
 
 const POINTER_LAMBDA = 3.5;
 const MAX_STEP = 0.1; // detik; mencegah lompatan setelah tab lama tidak aktif
+const TAKES_OVER = ['wheel', 'touchmove', 'keydown', 'pointerdown']; // pengunjung menggulir sendiri
 
 function createRenderer(canvas) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -58,6 +60,7 @@ export function createStage({ canvas, quality, reducedMotion }) {
   let screen = 1;
   const entries = [];
   const loader = createSceneLoader({ renderer, context: { renderer, quality, reducedMotion, size }, size, pointer });
+  let heading = null; // bab tujuan tautan yang baru diklik, sampai adegannya siap atau pengunjung menggulir sendiri
   let lost = false;
 
   function resize() {
@@ -79,12 +82,25 @@ export function createStage({ canvas, quality, reducedMotion }) {
     return { load: () => loader.load(entry) };
   }
 
+  /** Bab tujuan sebuah tautan dimuat sejak diklik, selagi halaman masih menggulir ke sana. */
+  function expect(target) {
+    heading = entries.find(({ chapter }) => chapter.section.contains(target) || target.contains(chapter.section)) ?? null;
+  }
+
+  /** Bab yang perlu dimuat sekarang. Selama ada bab tujuan, yang lain menunggu. */
+  function pickWanted(elapsed) {
+    const speed = travel(window.scrollY / screen, elapsed);
+    if (heading?.actor || heading?.failures) heading = null;
+    return heading ? [heading] : entries.filter((entry) => isWanted(entry.chapter.area, screen, speed));
+  }
+
   function frame(time, elapsed) {
     if (lost) return;
     const dt = Math.min(MAX_STEP, elapsed);
     settle(dt);
-    const speed = travel(window.scrollY / screen, elapsed);
-    entries.filter((entry) => isWanted(entry.chapter.area, screen, speed)).forEach((entry) => loader.load(entry));
+    const wanted = pickWanted(elapsed);
+    wanted.forEach((entry) => loader.load(entry));
+    wanted.filter((entry) => !entry.actor && entry.chapter.visible).forEach((entry) => showPhoto(entry.chapter.section)); // sampai adegannya siap
     const shown = entries.filter((entry) => entry.actor && entry.chapter.visible);
     canvas.style.visibility = shown.length ? 'visible' : 'hidden'; // kalau tidak, gambar terakhir tetap tertinggal di kanvas
     shown.forEach((entry) => {
@@ -95,6 +111,7 @@ export function createStage({ canvas, quality, reducedMotion }) {
   }
 
   if (!reducedMotion) window.addEventListener('pointermove', follow, { passive: true });
+  TAKES_OVER.forEach((type) => window.addEventListener(type, () => { heading = null; }, { passive: true }));
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault(); // tanda bahwa halaman siap menerima GPU kembali
     lost = true;
@@ -105,5 +122,5 @@ export function createStage({ canvas, quality, reducedMotion }) {
     resize();
   });
 
-  return { attach, resize, frame };
+  return { attach, expect, resize, frame };
 }

@@ -8,12 +8,13 @@ import { createInkBackdrop, createKanjiTexture } from '../shared/ink-backdrop.js
 import { loadPhoto } from '../shared/photo-texture.js';
 import { createMacro } from './macro.js';
 import { ARRIVAL_END, MACRO_IN } from './script.js';
-import { CAMERA_Z, FOV, RELIEF_DEPTH, placeTuna, settleOf, surfacePoint } from './tuna.js';
+import { CAMERA_Z, FOV, RELIEF_DEPTH, fishShare, placeTuna, settleOf, surfacePoint } from './tuna.js';
 
 const PAGE = { ground: '#e9dfc9', glow: '#fdf9ee', ink: 'dark' };
 /** Titik pada foto tuna (dari kiri-atas, 0–1) yang ditunjuk tiap label. */
-const CUT_POINTS = [[0.3, 0.38], [0.4, 0.8], [0.74, 0.46]];
+const CUT_POINTS = [[0.3, 0.38], [0.4, 0.8], [0.86, 0.54]];
 const ZOOM_POINT = [0.72, 0.5];
+const MACRO_PHOTOS = { wide: 'tuna-macro', tall: 'tuna-macro-tall' };
 
 /** Foto serat daging yang terbuka menutupi potongannya. */
 function openMacro({ mesh, uniforms }, beat, pointer) {
@@ -34,18 +35,18 @@ function placeBackdrop({ uTime, uCenter, uDrift }, { aspect, share }, beat, time
 }
 
 /** `placeLabels` = penata garis penunjuk di halaman, dalam piksel layar (lihat sections/source.js). */
-export async function createSourceChapter({ renderer, reducedMotion, placeLabels }) {
+export async function createSourceChapter({ renderer, reducedMotion, placeLabels, size: screen }) {
   const base = import.meta.env.BASE_URL;
-  const [depths, photo, kanji] = await Promise.all([
+  const loadMacro = (shape) => loadPhoto(`${base}img/photo/${MACRO_PHOTOS[shape]}.webp`, renderer);
+  const [depths, macro, kanji] = await Promise.all([
     loadReliefDepths(base),
-    loadPhoto(`${base}img/photo/tuna-macro.webp`, renderer),
+    createMacro(loadMacro, screen.aspect),
     createKanjiTexture('鮪'),
   ]);
   const tuna = await createRelief({ entry: depths.tuna, base, renderer, relief: RELIEF_DEPTH });
   tuna.uniforms.uShade.value = 0.7;
   tuna.uniforms.uShine.value = 0.4;
   const backdrop = createInkBackdrop([{ ...PAGE, kanji }]);
-  const macro = createMacro(photo);
   const scene = new Scene();
   scene.add(backdrop.mesh, tuna.group, macro.mesh);
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
@@ -62,7 +63,7 @@ export async function createSourceChapter({ renderer, reducedMotion, placeLabels
     placeLabels(cuts.map((point) => {
       probe.copy(point).applyMatrix4(tuna.surface.matrixWorld).project(camera);
       return { x: (probe.x * 0.5 + 0.5) * size.width, y: (0.5 - probe.y * 0.5) * size.height };
-    }));
+    }), fishShare(tuna.group.scale.y, depths.tuna) * size.height);
   }
 
   return {
@@ -76,6 +77,7 @@ export async function createSourceChapter({ renderer, reducedMotion, placeLabels
       // latar dan foto serat digambar seukuran kanvas, bukan seukuran bingkai adegan
       [backdrop, macro].forEach(({ uniforms }) => { uniforms.uAspect.value = size.aspect * size.share; });
       macro.uniforms.uCenter.value.y = frameToCanvas(0.5, size.share);
+      macro.fit(size.aspect).catch((error) => console.error('Foto tuna untuk bentuk layar ini gagal dimuat, foto sebelumnya tetap dipakai.', error));
     },
     update({ progress, time, pointer }) {
       const beat = progress * ARRIVAL_END;

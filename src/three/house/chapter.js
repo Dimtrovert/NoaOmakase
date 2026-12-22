@@ -1,9 +1,8 @@
 import { MathUtils, PerspectiveCamera, Scene, Vector3 } from 'three';
-import { lerp, smoothstep } from '../../lib/math.js';
-import { createCounter } from './counter.js';
+import { lerp } from '../../lib/math.js';
 import { createDoors } from './doors.js';
 import { portalDistance } from './portal.js';
-import { chainRooms, createRoomLoader, loadHallway } from './rooms.js';
+import { chainRooms, createRoomLoader, fitRooms, loadRooms } from './rooms.js';
 import { createWalk } from './walk.js';
 
 const { degToRad } = MathUtils;
@@ -49,27 +48,37 @@ function cull({ facade, lobby, corridor, counter }, state, { doors, behindDoor }
   counter.mesh.visible = state.fadeCorridor > -0.3;
 }
 
+/** Kamera dalam ruangan ke-`room` (boleh pecahan: di antara dua ruangan). */
+function aimCamera(camera, stops, { room, aspect }) {
+  const from = Math.min(Math.floor(room), stops.length - 1);
+  const to = Math.min(from + 1, stops.length - 1);
+  const between = (pick) => lerp(pick(stops[from]), pick(stops[to]), room - from);
+  camera.fov = MathUtils.radToDeg(2 * Math.atan(between((stop) => stop.coverTangent(aspect)) * MARGIN));
+  camera.setViewOffset(aspect, 1, 0, between((stop) => stop.lift ?? 0), aspect, 1);
+}
+
 export async function createHouseChapter({ renderer, quality, reducedMotion: calm, size }) {
   const base = import.meta.env.BASE_URL;
   const loadRoom = createRoomLoader({ base, renderer, modest: quality.modest });
-  const rooms = { ...await loadHallway(loadRoom), counter: await createCounter(loadRoom, size.aspect) };
+  const rooms = await loadRooms(loadRoom, size.aspect);
   const doors = await createDoors({ facade: rooms.facade, base, renderer });
-  const anchors = chainRooms(rooms, doors.center);
-  const { state, seek } = createWalk({ anchors, calm });
   const stops = [rooms.facade, rooms.lobby, rooms.corridor, rooms.counter];
-  const lobbyHome = anchors.lobby.clone();
-  const spots = [new Vector3(), lobbyHome, anchors.corridor, anchors.counter];
   const scene = new Scene();
   scene.add(...stops.map((room) => room.mesh), doors.group);
   const camera = new PerspectiveCamera(40, 1, 0.02, 60);
   let aspect = 1;
+  let walk; // { state, seek, spots }
+
+  /** Letak ruangan bergantung pada foto yang sedang dipakai, jadi disusun ulang setiap fotonya berganti. */
+  function arrange() {
+    const anchors = chainRooms(rooms, doors.center);
+    walk = { ...createWalk({ anchors, calm }), spots: [new Vector3(), anchors.lobby, anchors.corridor, anchors.counter] };
+  }
+  arrange();
 
   function placeCamera(time, pointer) {
-    const from = Math.min(Math.floor(state.room), stops.length - 1);
-    const to = Math.min(from + 1, stops.length - 1);
-    const tangent = lerp(stops[from].coverTangent(aspect), stops[to].coverTangent(aspect), state.room - from);
-    camera.fov = MathUtils.radToDeg(2 * Math.atan(tangent * MARGIN));
-    camera.setViewOffset(aspect, 1, 0, rooms.counter.lift * smoothstep(2, 3, state.room), aspect, 1);
+    const { state, spots } = walk;
+    aimCamera(camera, stops, { room: state.room, aspect });
     if (calm) {
       camera.position.copy(spots[Math.round(state.room)]);
       return;
@@ -85,14 +94,15 @@ export async function createHouseChapter({ renderer, quality, reducedMotion: cal
     camera,
     resize(next) {
       aspect = next.aspect;
-      rooms.counter.fit(aspect).catch((error) => console.error('Foto konter untuk bentuk layar ini gagal dimuat, foto sebelumnya tetap dipakai.', error));
+      fitRooms(rooms, aspect, arrange);
     },
     update({ progress, time, pointer }) {
+      const { state, seek, spots } = walk;
       seek(progress);
       doors.setOpen(state.door);
       placeCamera(time, pointer);
       rooms.facade.part(-camera.position.z);
-      frameLobby(rooms.lobby, lobbyHome, { doors, camera, aspect });
+      frameLobby(rooms.lobby, spots[1], { doors, camera, aspect });
       light(rooms, state, { time, calm });
       cull(rooms, state, { doors, behindDoor: calm ? state.room >= 1 : camera.position.z < doors.center.z + 0.02 });
     },

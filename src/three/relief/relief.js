@@ -6,6 +6,7 @@ import { loadPhoto } from '../shared/photo-texture.js';
 import { limitSlope } from './slope.js';
 
 const NEAR = 65535;
+const SHADOW_BLUR = 5.5; // tingkat mipmap pada foto seukuran `entry.width`
 const MAX_SLOPE = 1.1; // lereng paling curam, sekitar 48 derajat
 
 /** Kisi yang tiap titiknya maju sesuai kedalaman foto. Tinggi/lebar mengikuti foto, sisi terpanjang = 1. */
@@ -95,7 +96,8 @@ export async function createRelief({ entry, base, renderer, relief = 0.42 }) {
   const surface = new Mesh(geometry, new ShaderMaterial({ ...SURFACE, uniforms, transparent: true }));
   const longest = Math.max(entry.width, entry.height);
   const shadowUniforms = {
-    uMap: { value: map }, uColor: { value: new Color('#000') }, uOpacity: { value: 0.4 }, uBlur: { value: 5.5 }, uSpread: { value: 1.5 },
+    uMap: { value: map }, uColor: { value: new Color('#000') }, uOpacity: { value: 0.4 }, uSpread: { value: 1.5 },
+    uBlur: { value: SHADOW_BLUR + Math.log2(map.image.width / entry.width) }, // bayangan foto yang lebih rapat tetap sama lembutnya
   };
   const shadow = new Mesh(
     new PlaneGeometry((entry.width / longest) * 1.5, (entry.height / longest) * 1.5),

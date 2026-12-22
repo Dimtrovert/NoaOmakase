@@ -9,7 +9,11 @@
   clip-path: inset(calc(var(--inset, 0) * 16svh) calc(var(--inset, 0) * 24vw));
 }
 .chef__film video { width: 100%; height: calc(100% - 2px); object-fit: cover; }
-.chef__film::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--ink), transparent 34%), linear-gradient(180deg, rgb(11 7 6 / .55), transparent 18%); }
+.chef__film::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, var(--ink), transparent 34%), linear-gradient(180deg, rgb(11 7 6 / .55), transparent 18%);
+  will-change: transform; /* lapisan sendiri: digambar bersama clip-path di atas, gradasinya membuat Chrome berhenti 0,1 detik */
+}
 .chef .film__toggle { right: var(--edge); bottom: calc(var(--overlap) + 1.25rem); z-index: 1; }
 .chef__copy {
   position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); padding-inline: var(--edge); margin-top: calc(var(--overlap) * -1);

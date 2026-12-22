@@ -59,6 +59,7 @@ i18n.start();
 // Cerita di halaman berjalan sejak awal; gambar 3D menyusul begitu siap.
 new ResizeObserver(() => { chapters.measure(); scroll.refresh(); }).observe(document.querySelector('main'));
 new ResizeObserver(() => { chapters.measure(); stage?.resize(); }).observe(canvas);
+window.addEventListener('noa:navigate', ({ detail }) => stage?.expect(detail.target));
 scroll.onFrame((time, dt) => {
   now = time;
   chapters.advance(dt);

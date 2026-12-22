@@ -1,5 +1,5 @@
-import { ClampToEdgeWrapping, ImageBitmapLoader, SRGBColorSpace, Texture, TextureLoader } from 'three';
-import { inTurn } from '../../lib/idle.js';
+import { ClampToEdgeWrapping, ImageBitmapLoader, LinearFilter, SRGBColorSpace, Texture, TextureLoader } from 'three';
+import { uploadTexture } from './texture-upload.js';
 
 const MAX_ANISOTROPY = 8;
 const FLIPPED = { imageOrientation: 'flipY', premultiplyAlpha: 'none' };
@@ -29,12 +29,13 @@ async function readTexture(url) {
 }
 
 /** Memuat foto dan mengirimnya ke GPU pada gilirannya sendiri. */
-export async function loadPhoto(url, renderer, { colorSpace = SRGBColorSpace, wrapping = ClampToEdgeWrapping } = {}) {
+export async function loadPhoto(url, renderer, { colorSpace = SRGBColorSpace, wrapping = ClampToEdgeWrapping, mipmaps = true } = {}) {
   const texture = await readTexture(url);
   texture.colorSpace = colorSpace;
   texture.wrapS = wrapping;
   texture.wrapT = wrapping;
+  if (!mipmaps) Object.assign(texture, { generateMipmaps: false, minFilter: LinearFilter });
   texture.anisotropy = Math.min(MAX_ANISOTROPY, renderer.capabilities.getMaxAnisotropy());
-  await inTurn(() => renderer.initTexture(texture));
+  await uploadTexture(renderer, texture);
   return texture;
 }
