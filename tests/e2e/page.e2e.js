@@ -20,6 +20,18 @@ describe('halaman', () => {
     await close();
   });
 
+  test('tombol pembuka langsung bisa ditekan begitu layar tunggu mulai memudar', async () => {
+    const before = () => new MutationObserver((_, observer) => {
+      if (!document.documentElement.classList.contains('is-ready')) return;
+      observer.disconnect();
+      const box = document.querySelector('.hero__actions a').getBoundingClientRect();
+      window.onTop = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2).closest('[data-loader], main').tagName;
+    }).observe(document, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    const { page, close } = await visit({ before });
+    expect(await page.evaluate(() => window.onTop)).toBe('MAIN');
+    await close();
+  });
+
   test('tidak melebar ke samping di ponsel', async () => {
     const { page, close } = await visit({ viewport: PHONE });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
