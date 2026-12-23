@@ -1,6 +1,6 @@
 import { ACESFilmicToneMapping, WebGLRenderer } from 'three';
 import { damp } from '../lib/math.js';
-import { showPhoto } from '../lib/picture.js';
+import { showPhoto, showScene } from '../lib/picture.js';
 import { createOverscan } from './overscan.js';
 import { createResolution } from './resolution.js';
 import { createSceneLoader } from './scene-loader.js';
@@ -77,7 +77,7 @@ export function createStage({ canvas, quality, reducedMotion }) {
 
   /** Memasangkan adegan 3D ke sebuah bab. `create` dipanggil saat bab hampir terlihat. */
   function attach(chapter, create) {
-    const entry = { chapter, create, actor: null, loading: null, failures: 0 };
+    const entry = { chapter, create, actor: null, drawn: false, loading: null, failures: 0 };
     entries.push(entry);
     return { load: () => loader.load(entry) };
   }
@@ -94,6 +94,17 @@ export function createStage({ canvas, quality, reducedMotion }) {
     return heading ? [heading] : entries.filter((entry) => isWanted(entry.chapter.area, screen, speed));
   }
 
+  /**
+   * Foto bab yang sedang terlihat baru memudar setelah gambar pertama adegannya ada di kanvas, supaya layar tidak sempat
+   * kosong. Bab yang belum terlihat langsung ditandai siap; gambarnya dibuat di frame yang sama saat ia masuk layar.
+   */
+  function replacePhotos() {
+    entries.filter((entry) => entry.actor && !entry.drawn).forEach((entry) => {
+      entry.drawn = true;
+      showScene(entry.chapter.section);
+    });
+  }
+
   function frame(time, elapsed) {
     if (lost) return;
     const dt = Math.min(MAX_STEP, elapsed);
@@ -103,11 +114,12 @@ export function createStage({ canvas, quality, reducedMotion }) {
     wanted.filter((entry) => !entry.actor && entry.chapter.visible).forEach((entry) => showPhoto(entry.chapter.section)); // sampai adegannya siap
     const shown = entries.filter((entry) => entry.actor && entry.chapter.visible);
     canvas.style.visibility = shown.length ? 'visible' : 'hidden'; // kalau tidak, gambar terakhir tetap tertinggal di kanvas
+    if (shown.length && resolution.watch(elapsed)) renderer.setPixelRatio(resolution.ratio); // sebelum menggambar, karena ini mengosongkan kanvas
     shown.forEach((entry) => {
       entry.actor.update({ progress: entry.chapter.shown, time, dt, pointer });
       drawChapter({ renderer, overscan, width: size.width, screen }, entry);
     });
-    if (shown.length && resolution.watch(elapsed)) renderer.setPixelRatio(resolution.ratio);
+    replacePhotos();
   }
 
   if (!reducedMotion) window.addEventListener('pointermove', follow, { passive: true });

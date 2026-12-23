@@ -26,6 +26,11 @@ export function showPhoto(section) {
   mark(section, STILL);
 }
 
+export function isOnScreen(section) {
+  const { top, bottom } = section.getBoundingClientRect();
+  return top < window.innerHeight && bottom > 0;
+}
+
 /** Bab yang adegannya belum siap memakai foto; yang sudah siap dibiarkan. */
 export function showMissingPhotos(sections) {
   sections.filter((section) => !section.classList.contains(LIVE)).forEach(showPhoto);

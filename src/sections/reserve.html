@@ -9,7 +9,7 @@
       <p class="letter__text" data-form-preview></p>
     </div>
     <aside class="notice" data-event-notice aria-labelledby="event-title" hidden>
-      <img width="640" height="800" alt="">
+      <img width="640" height="800" alt="" loading="lazy" decoding="async">
       <div>
         <h3 id="event-title"></h3>
         <p></p>
@@ -51,7 +51,7 @@
       <textarea id="f-note" name="note" rows="2" maxlength="400"></textarea>
     </div>
     <button class="pill pill--wide" type="submit" data-t="form.submit">Continue on WhatsApp</button>
-    <p class="form__status" role="status"><span data-form-status></span> <a class="text-link" data-form-link target="_blank" rel="noopener" hidden>WhatsApp</a></p>
+    <p class="form__status" role="status"><span data-form-status></span> <a class="text-link" data-form-link href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener" hidden>WhatsApp</a></p>
   </form>
   <div class="visit">
     <div>

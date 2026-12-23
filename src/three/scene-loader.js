@@ -1,4 +1,4 @@
-import { showPhoto, showScene } from '../lib/picture.js';
+import { showPhoto } from '../lib/picture.js';
 
 const RETRY_AFTER_MS = 5_000;
 const MAX_ATTEMPTS = 3;
@@ -26,7 +26,6 @@ export function createSceneLoader({ renderer, context, size, pointer }) {
     if (born !== generation) return;
     actor.resize(size); // ukuran layar bisa berubah selagi memuat
     entry.actor = actor;
-    showScene(entry.chapter.section);
   }
 
   function retreat(entry, born, error) {
@@ -49,7 +48,7 @@ export function createSceneLoader({ renderer, context, size, pointer }) {
   function forget(entries) {
     generation += 1;
     entries.forEach((entry) => {
-      Object.assign(entry, { actor: null, loading: null, failures: 0 });
+      Object.assign(entry, { actor: null, drawn: false, loading: null, failures: 0 });
       showPhoto(entry.chapter.section);
     });
   }

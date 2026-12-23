@@ -1,4 +1,14 @@
+const POSTER_MARGIN = '300% 0px'; // gambar diamnya datang lebih dulu, supaya tempatnya tidak pernah kosong
 const LOAD_MARGIN = '80% 0px';
+
+/** Menjalankan `task` sekali, saat `node` masuk ke jarak `rootMargin` dari layar. */
+function onceNear(node, rootMargin, task) {
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    task();
+  }, { rootMargin }).observe(node);
+}
 
 /** Video senyap yang baru diunduh saat hampir terlihat, dan berhenti saat keluar layar. */
 function setupFilm(video, reducedMotion) {
@@ -17,12 +27,8 @@ function setupFilm(video, reducedMotion) {
   }
   mark(paused);
 
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    video.src = video.dataset.src;
-    apply();
-  }, { rootMargin: LOAD_MARGIN }).observe(video);
+  onceNear(video, POSTER_MARGIN, () => { video.poster = video.dataset.poster; });
+  onceNear(video, LOAD_MARGIN, () => { video.src = video.dataset.src; apply(); });
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; apply(); }, { threshold: 0.2 }).observe(video);
   toggle.addEventListener('click', () => { mark(!paused); apply(); });
 }

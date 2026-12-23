@@ -45,6 +45,10 @@ describe('dwibahasa', () => {
   });
 });
 
+test('setiap tautan punya tujuan sejak awal, juga yang masih tersembunyi', () => {
+  expect([...html.matchAll(/<a\s[^>]*>/g)].map(([tag]) => tag).filter((tag) => !/\shref="[^"]+"/.test(tag))).toEqual([]);
+});
+
 test('setiap potongan dan hidangan punya relief 3D', () => {
   const names = [...PIECES.map((p) => p.relief), ...COURSES.flatMap((c) => c.dishes.map((d) => d.relief))];
   expect(names.filter((name) => !(name in reliefs))).toEqual([]);

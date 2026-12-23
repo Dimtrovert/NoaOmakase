@@ -49,6 +49,10 @@ function contentPolicy() {
 export default defineConfig({
   base: './',
   plugins: [htmlPartials(), siteAddress(SITE_URL), contentPolicy()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 900,
+    assetsInlineLimit: (path) => (path.endsWith('.woff2') ? false : undefined), // font sisipan ditolak CONTENT_POLICY
+  },
   test: { include: ['tests/**/*.test.js'] },
 });

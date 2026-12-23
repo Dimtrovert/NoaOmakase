@@ -6,17 +6,84 @@ const NIGIRI = '[data-chapter="nigiri"]';
 const PIECES = '[data-chapter="pieces"]';
 const ARRIVED_MS = 700; // gulir sudah sampai; jaringan masih ditahan
 const isLit = (r, g, b) => Math.max(r, g, b) > 70;
+const LATEST_OPENING_MS = 5_000; // situs menjanjikan 2,5 detik; sisanya kelonggaran untuk komputer yang sedang sibuk
+
+/** Berjalan di halaman: menyamar sebagai komputer yang menggambar 3D dengan prosesor, seperti penguji PageSpeed. */
+function pretendNoGraphicsCard() {
+  const { getParameter } = WebGL2RenderingContext.prototype;
+  WebGL2RenderingContext.prototype.getParameter = function read(key) {
+    return key === this.RENDERER ? 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)' : getParameter.call(this, key);
+  };
+}
+
+/** Berjalan di halaman: mencatat warna merah di tengah nigiri pada kanvas, tepat saat foto pembuka mulai digantikan. */
+function watchSwap() {
+  document.addEventListener('DOMContentLoaded', () => {
+    const section = document.querySelector('[data-chapter="nigiri"]');
+    new MutationObserver(() => {
+      if ('redAtSwap' in window || !section.classList.contains('is-live')) return;
+      const gl = document.querySelector('[data-stage]').getContext('webgl2');
+      const pixel = new Uint8Array(4);
+      gl.readPixels(gl.drawingBufferWidth * 0.685, gl.drawingBufferHeight * 0.5, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      [window.redAtSwap] = pixel;
+    }).observe(section, { attributes: true, attributeFilter: ['class'] });
+  });
+}
+
+/** Kode dan data adegan 3D. */
+const SCENE_FILES = /\/(stage|scenes)-|\/data\//;
+const photosOnly = (page) => page.$$eval('[data-chapter]', (nodes) => nodes.every((node) => node.classList.contains('is-still')));
 
 const has = (page, selector, name) => page.$eval(selector, (node, key) => node.classList.contains(key), name);
 
 // Tes di sini banyak menunggu, jadi dijalankan bersamaan; tiap tes punya jendela sendiri.
 describe.concurrent('bila 3D terganggu', () => {
   test('tanpa WebGL, cerita tetap berjalan dengan foto', async () => {
-    const { page, problems, close } = await visit({ before: () => { HTMLCanvasElement.prototype.getContext = () => null; } });
-    expect(await page.$$eval('[data-chapter]', (nodes) => nodes.every((node) => node.classList.contains('is-still')))).toBe(true);
+    const { page, problems, close } = await visit({ scene: false, before: () => { HTMLCanvasElement.prototype.getContext = () => null; } });
+    expect(await has(page, NIGIRI, 'is-still')).toBe(true);
     await page.evaluate(() => window.scrollTo(0, document.querySelector('[data-chapter="nigiri"]').offsetHeight * 0.5));
     await page.waitForSelector('.step.is-active');
+    expect(await photosOnly(page)).toBe(true);
     expect(problems).toEqual([]);
+    await close();
+  });
+
+  test('tanpa kartu grafis: foto, dan kode 3D-nya tidak ikut diunduh', async () => {
+    const asked = [];
+    const { page, close } = await visit({ scene: false, before: pretendNoGraphicsCard, route: (page) => page.on('request', (request) => asked.push(request.url())) });
+    await scrollInto(page, PIECES, 0);
+    await page.waitForSelector(`${PIECES}.is-still`);
+    await page.waitForLoadState('networkidle');
+    expect(await photosOnly(page)).toBe(true);
+    expect(asked.filter((url) => SCENE_FILES.test(url))).toEqual([]);
+    await close();
+  });
+
+  test.each([['ponsel kecil', { width: 360, height: 640 }], ['ponsel', PHONE], ['desktop', DESKTOP]])('%s: foto pembuka memperlihatkan nigiri utuh', async (_, viewport) => {
+    const { page, close } = await visit({ scene: false, viewport, before: pretendNoGraphicsCard });
+    await page.waitForLoadState('networkidle');
+    const { width, height } = viewport;
+    const top = height * 0.1; // di bawah tombol Reserve
+    expect(await redShare(page, { x: 0, y: top, width, height: height * 0.45 })).toBeGreaterThan(0.08);
+    expect(await redShare(page, { x: width * 0.97, y: top, width: width * 0.03, height: height * 0.45 })).toBeLessThan(0.02);
+    await close();
+  });
+
+  test('judulnya tidak menunggu 3D di jaringan lambat', async () => {
+    const { page, close } = await visit({ scene: false, route: slowly('**/data/nigiri.bin', 8_000) });
+    expect(await page.evaluate(() => performance.now())).toBeLessThan(LATEST_OPENING_MS);
+    expect(await has(page, NIGIRI, 'is-still')).toBe(true);
+    expect(await has(page, PIECES, 'is-still')).toBe(false); // fotonya belum ikut merebut jaringan
+    await page.mouse.wheel(0, 200);
+    await page.waitForSelector(`${PIECES}.is-still`, { timeout: 2_000 });
+    await close();
+  });
+
+  test('foto pembuka baru memudar setelah gambar 3D pertamanya ada', async () => {
+    const { page, close } = await visit({ scene: false, before: watchSwap, route: slowly('**/data/nigiri.bin', 3_500) });
+    expect(await has(page, NIGIRI, 'is-still')).toBe(true);
+    await page.waitForSelector(`${NIGIRI}.is-live`);
+    expect(await page.evaluate(() => window.redAtSwap)).toBeGreaterThan(110);
     await close();
   });
 
@@ -121,15 +188,15 @@ describe.concurrent('bila 3D terganggu', () => {
     await soon;
     await page.waitForSelector('#house.is-live');
     expect(asked.filter((url) => url.endsWith('/data/reliefs.bin'))).toEqual([]); // bab hidangan dan tuna
+    expect(asked.filter((url) => SCENE_FILES.test(url)).length).toBeGreaterThan(3); // polanya masih cocok dengan nama berkasnya
     await close();
   });
 
-  test('jaringan sangat lambat: foto dulu, lalu adegan 3D menyusul per bab', async () => {
-    const { page, close } = await visit({ route: slowly('**/textures/*.webp', 11_000) });
+  test('jaringan sangat lambat: foto dulu, lalu adegan 3D menyusul', async () => {
+    const { page, close } = await visit({ scene: false, route: slowly('**/textures/*.webp', 11_000) });
     expect(await has(page, NIGIRI, 'is-still')).toBe(true);
     await page.waitForSelector(`${NIGIRI}.is-live`);
     expect(await has(page, NIGIRI, 'is-still')).toBe(false);
-    expect(await has(page, '[data-chapter="evening"]', 'is-still')).toBe(true);
     await close();
   });
 

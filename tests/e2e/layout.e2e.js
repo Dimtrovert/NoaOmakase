@@ -107,3 +107,17 @@ test('tombol jeda film chef tidak menimpa teks', async () => {
   expect(button.y + button.height).toBeLessThanOrEqual(copy.y);
   await close();
 });
+
+test('halaman tidak melompat saat gambar yang menyusul datang', async () => {
+  const { page, close } = await visit();
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  for (const film of await page.$$('video[data-poster]')) {
+    await film.evaluate((video) => video.scrollIntoView());
+    await page.waitForFunction((video) => video.poster, film);
+    await film.evaluate((video) => { const picture = new Image(); picture.src = video.poster; return picture.decode(); });
+  }
+  await page.waitForTimeout(200); // gambarnya sudah terpasang
+  expect(await height()).toBe(before);
+  await close();
+});

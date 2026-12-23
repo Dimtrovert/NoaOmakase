@@ -1,8 +1,8 @@
 import { indonesian } from './content/id.js';
 import { createChapters } from './lib/chapters.js';
 import { createI18n } from './lib/i18n.js';
-import { showMissingPhotos } from './lib/picture.js';
-import { detectQuality, hasWebGL } from './lib/quality.js';
+import { isOnScreen, showMissingPhotos } from './lib/picture.js';
+import { canDraw3D, detectQuality } from './lib/quality.js';
 import { createScroll } from './lib/scroll.js';
 import { setupAnnouncement } from './sections/announcement.js';
 import { setupChef } from './sections/chef.js';
@@ -19,7 +19,7 @@ import { setupReveal } from './sections/reveal.js';
 import { setupRooms } from './sections/rooms.js';
 import { setupArrival, setupUni } from './sections/source.js';
 
-const LOADER_TIMEOUT_MS = 9_000;
+const OPEN_BY_MS = 2_500; // sejak halaman diminta; lewat dari ini pengunjung melihat fotonya dulu, adegan 3D menyusul
 const LAMPS_WARM = 3; // detik; setelah ini semua lampu konter sudah menyala penuh
 
 const root = document.documentElement;
@@ -76,9 +76,14 @@ function reveal() {
   scroll.refresh();
 }
 
-/** Membuka halaman dengan foto; adegan 3D menggantikannya per bab begitu siap. */
+/**
+ * Membuka halaman dengan foto; adegan 3D menggantikannya per bab begitu siap. Foto bab lain baru diunduh saat
+ * pengunjung mulai menggulir, supaya tidak merebut jaringan dari adegan pembuka.
+ */
 function revealWithPhotos() {
-  showMissingPhotos(Object.values(parts).map(({ section }) => section));
+  const sections = Object.values(parts).map(({ section }) => section);
+  showMissingPhotos(sections.filter(isOnScreen));
+  window.addEventListener('scroll', () => { if (!stage) showMissingPhotos(sections); }, { once: true, passive: true });
   reveal();
 }
 
@@ -105,8 +110,8 @@ function handleStageError(error) {
   revealWithPhotos();
 }
 
-if (hasWebGL()) {
-  const slowTimer = setTimeout(revealWithPhotos, LOADER_TIMEOUT_MS);
+if (canDraw3D()) {
+  const slowTimer = setTimeout(revealWithPhotos, Math.max(0, OPEN_BY_MS - performance.now()));
   startStage().catch(handleStageError).finally(() => clearTimeout(slowTimer));
 } else {
   revealWithPhotos();

@@ -50,8 +50,8 @@ export function setupArrival({ i18n }) {
 function createBox({ photo }) {
   const item = document.createElement('li');
   item.className = 'box';
-  item.innerHTML = `<img src="./img/photo/${photo}-sm.webp" srcset="./img/photo/${photo}-sm.webp 640w, ./img/photo/${photo}.webp 1080w"
-    sizes="(min-aspect-ratio: 11/10) 24rem, 72vw" alt="" loading="lazy" decoding="async">`;
+  item.innerHTML = `<img src="./img/photo/${photo}-sm.webp" srcset="./img/photo/${photo}-sm.webp 640w, ./img/photo/${photo}.webp 900w"
+    sizes="(min-aspect-ratio: 11/10) 24rem, 72vw" width="640" height="800" alt="" loading="lazy" decoding="async">`;
   return item;
 }
 

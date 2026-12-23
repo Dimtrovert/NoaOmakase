@@ -2,11 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { HERO, redShare, slowly, useVisits } from './visit.js';
 
 const visit = useVisits();
+const PHOTO_GONE_MS = 800; // lama foto pembuka memudar, lihat .chapter__still di still.css
 
 describe('adegan 3D', () => {
   test('nigiri benar-benar tergambar di pembuka', async () => {
     const { page, close } = await visit();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(PHOTO_GONE_MS);
     expect(await redShare(page, HERO)).toBeGreaterThan(0.2);
     await close();
   });

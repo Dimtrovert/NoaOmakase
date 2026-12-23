@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
-    "font:jp": "node tools/subset-jp.mjs",
+    "fonts": "node tools/subset-fonts.mjs",
     "photos:blur": "node tools/blur-photos.mjs",
     "test:e2e": "vitest run --config tests/e2e/vitest.config.js"
   },

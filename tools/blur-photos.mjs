@@ -7,6 +7,8 @@ const WIDTH = 32; // piksel; cukup untuk warna dan cahayanya, dan hanya beberapa
 const QUALITY = 0.5;
 const PHOTOS = {
   nigiri: 'img/still-nigiri.webp',
+  'nigiri-mid': 'img/still-nigiri-mid.webp',
+  'nigiri-tall': 'img/still-nigiri-tall.webp',
   facade: 'img/house/facade.webp',
   lobby: 'img/house/lobby.webp',
   'lobby-tall': 'img/house/lobby-tall-md.webp',

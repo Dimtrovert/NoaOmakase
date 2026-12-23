@@ -46,6 +46,7 @@ html:not(.is-ready) .hero > *, html:not(.is-ready) .hero__shown { opacity: 0; fi
 .is-ready .hero__lead { transition-delay: .85s; }
 .is-ready .hero__actions { transition-delay: 1s; }
 .is-ready .hero__facts { transition-delay: 1.15s; }
+.is-ready .is-still .hero > * { transition-delay: 0s; } /* di foto lampunya sudah menyala, tidak ada yang ditunggu */
 
 .craft { position: absolute; inset: 0; opacity: var(--in, 0); }
 .craft.is-gone { visibility: hidden; }

@@ -7,7 +7,13 @@
 .is-still .chapter__still { background-image: var(--shot), var(--blur, none); }
 .is-live .chapter__still { opacity: 0; visibility: hidden; }
 
+/* Pembuka: tiga bidikan dari adegannya sendiri, masing-masing diletakkan dengan hitungan kamera di nigiri/chapter.js, supaya
+   foto dan adegannya bertumpuk tepat saat berganti. Layar lebar: setinggi layar, pusat nigirinya 68,5% dari kiri (`shift`). */
 .chapter--nigiri { --shot: url('/img/still-nigiri.webp'); --blur: var(--blur-nigiri); }
+.chapter--nigiri .chapter__still {
+  --middle: calc(50% - 50lvh + 50svh); /* tengah layar selagi bilah browser ponsel tampil, seperti kameranya */
+  background-position: 68.5% var(--middle), 68.5% 50%; background-size: max(100%, 280svh) auto, cover;
+}
 
 .chapter--house { --shot: url('/img/house/facade.webp'); --blur: var(--blur-facade); }
 .chapter--house[data-room='1'] { --shot: url('/img/house/lobby.webp'); --blur: var(--blur-lobby); }
@@ -37,6 +43,12 @@
 .arrival.is-still .arrival__macro { opacity: var(--weight, 0); visibility: visible; }
 .arrival:not(.is-live) .cut { display: none; } /* letaknya ditentukan ikan 3D-nya */
 
+/* layar hampir persegi: selebar layar (FIT_ASPECT.wide di nigiri/chapter.js) */
+@media (max-aspect-ratio: 16/10) {
+  .chapter--nigiri { --shot: url('/img/still-nigiri-mid.webp'); --blur: var(--blur-nigiri-mid); }
+  .chapter--nigiri .chapter__still { background-position: 50% var(--middle), 50% 50%; background-size: 100% auto, cover; }
+}
+
 /* sama dengan WIDE_FROM di house/shaped-room.js */
 @media (max-aspect-ratio: 7/5) {
   .chapter--house[data-room='1'] { --shot: url('/img/house/lobby-tall.webp'); --blur: var(--blur-lobby-tall); }
@@ -44,6 +56,9 @@
 }
 
 @media (max-aspect-ratio: 11/10) {
+  /* layar tegak: selebar layar, pusat nigirinya 27,4% dari atas (PORTRAIT_LIFT); di fotonya titik itu 0,7316 kali lebarnya */
+  .chapter--nigiri { --shot: url('/img/still-nigiri-tall.webp'); --blur: var(--blur-nigiri-tall); }
+  .chapter--nigiri .chapter__still { background-position: 50% calc(27.4svh - 73.16vw); background-size: 100% auto; }
   .chapter--house[data-room='1'] { --shot: url('/img/house/lobby-tall-md.webp'); }
   .chapter--house[data-room='2'] { --shot: url('/img/house/corridor-md.webp'); }
   .chapter--house[data-room='3'] { --shot: url('/img/house/counter-tall-md.webp'); }

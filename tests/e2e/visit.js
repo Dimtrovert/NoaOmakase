@@ -15,10 +15,11 @@ export const slowly = (pattern, ms) => (page) => page.route(pattern, async (rout
 
 /**
  * Membuka halaman; mencatat galat dan tautan WhatsApp tanpa benar-benar membukanya.
+ * Ditunggu sampai adegan 3D pembukanya tampil; `scene: false` untuk tes yang memang melihat fotonya.
  * `before` berjalan di halaman sebelum skrip situs, `route` mengatur jaringan, `during` berjalan selagi situs masih memuat.
  */
 async function visit(browser, {
-  viewport = DESKTOP, locale = 'en-US', reducedMotion = 'reduce', before = () => {}, route = () => {}, during = () => {},
+  viewport = DESKTOP, locale = 'en-US', reducedMotion = 'reduce', before = () => {}, route = () => {}, during = () => {}, scene = true,
 } = {}) {
   const context = await browser.newContext({ viewport, locale, reducedMotion });
   await context.addInitScript(() => {
@@ -34,6 +35,7 @@ async function visit(browser, {
   await page.goto(inject('address'));
   await during(page);
   await page.waitForSelector('html.is-ready');
+  if (scene) await page.waitForSelector('[data-chapter="nigiri"].is-live');
   return { page, problems, close: () => context.close() };
 }
 

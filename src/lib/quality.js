@@ -14,9 +14,25 @@ export function detectQuality() {
   };
 }
 
-export function hasWebGL() {
+/** Penggambar yang memakai prosesor, bukan kartu grafis. Browser tidak selalu menandainya sendiri. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software/i;
+const MASKED = 'WebKit WebGL'; // Chrome dan Safari menyembunyikan nama aslinya di balik ini
+
+function rendererName(gl) {
+  const name = gl.getParameter(gl.RENDERER);
+  if (name !== MASKED) return name;
+  const details = gl.getExtension('WEBGL_debug_renderer_info');
+  return details ? gl.getParameter(details.UNMASKED_RENDERER_WEBGL) : name;
+}
+
+/**
+ * Adegan 3D hanya untuk perangkat berkartu grafis. Tanpa itu satu gambar memakan seperempat detik dan seluruh
+ * halaman ikut tersendat, jadi pengunjungnya mendapat versi foto.
+ */
+export function canDraw3D() {
   try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    return Boolean(gl) && !SOFTWARE.test(rendererName(gl));
   } catch {
     return false;
   }

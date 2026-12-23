@@ -32,7 +32,7 @@ Bila pindah domain atau hosting:
 | Alamat | `src/sections/reserve.html`, `src/sections/header.html`, `index.html` |
 | Warna dan huruf | `src/styles/base.css` |
 
-Sesudah mengubah: `npm test`, lalu `npm run build`. Tes akan memberi tahu bila ada teks yang belum diterjemahkan. Bila menambah huruf Jepang baru, jalankan juga `npm run font:jp`.
+Sesudah mengubah: `npm test`, lalu `npm run build`. Tes akan memberi tahu bila ada teks yang belum diterjemahkan. Bila menambah huruf Jepang atau huruf Latin bergaris atas (seperti di "dōzo"), jalankan juga `npm run fonts`.
 
 Yang perlu perhatian:
 
@@ -51,7 +51,7 @@ Yang perlu perhatian:
 | `npm run preview` | Melihat hasil `dist/` |
 | `npm test` | Tes logika: jam buka, formulir, terjemahan, alur adegan |
 | `npm run test:e2e` | Tes di Google Chrome: halaman, bahasa, reservasi, susunan di 14 ukuran layar, tanpa 3D, jaringan lambat |
-| `npm run font:jp` | Menyusun ulang font Jepang setelah menambah huruf baru |
+| `npm run fonts` | Menyusun ulang font mini (huruf Jepang dan huruf bergaris atas) setelah menambah huruf baru |
 | `npm run photos:blur` | Menyusun ulang versi buram foto pengganti (`src/styles/blur.css`), butuh Google Chrome |
 
 ## Susunan kode
@@ -79,7 +79,7 @@ Adegan 3D dibangun dengan three.js. Nigiri pembuka sepenuhnya geometri 3D: setia
 
 Dua variabel CSS mengatur tepi layar di ponsel. `--shore` adalah warna tepi tiap bagian: gambar melebur ke warna itu, dan bilah browser ikut memakainya. `--ledge` adalah tinggi bilah bawah, sehingga teks selalu berada di atasnya.
 
-Pengunjung dengan setelan "kurangi gerakan" mendapat versi tenang, dan perangkat tanpa WebGL mendapat foto sebagai ganti adegan 3D.
+Pengunjung dengan setelan "kurangi gerakan" mendapat versi tenang, dan perangkat tanpa kartu grafis, termasuk komputer penguji Google PageSpeed, mendapat foto sebagai ganti adegan 3D. Di jaringan lambat halamannya terbuka dengan foto paling lama 2,5 detik setelah diminta, lalu adegan 3D menggantikannya begitu siap.
 
 ## Sumber isi
 
